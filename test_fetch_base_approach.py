@@ -116,16 +116,13 @@ def main():
 
         if not base_reached:
             imageio.mimsave(
-                output_dir / "fetch_base_approach.gif",
+                output_path,
                 frames,
                 format="GIF",
                 duration=100,
                 loop=0,
             )
-            raise RuntimeError(
-                "Base did not reach its approach position. "
-                "Inspect fetch_base_stalled.gif before continuing."
-            )
+            raise RuntimeError(f"Base did not reach its approach position. Saved: {output_path}")
         start = tcp_position()
         initial_joints = to_numpy(agent.robot.get_qpos()).copy()
 
@@ -165,14 +162,14 @@ def main():
 
             action[:] = 0.0
             action[..., :3] = requested_delta / 0.1
-            action[..., 6] = 1.0
+            action[..., 3] = 1.0
 
             # Rotation, body, and base commands remain zero.
             step(action)
 
         # Keep recording briefly after movement.
         action[:] = 0.0
-        action[..., 6] = 1.0
+        action[..., 3] = 1.0
         for _ in range(15):
             step(action)
 
@@ -242,7 +239,7 @@ def main():
                     f"position={q:+.5f} "
                     f"limits=[{lower:+.5f}, {upper:+.5f}]"
                 )
-        output_path = output_dir / "fetch_position_only.gif"
+        
         imageio.mimsave(
             output_path,
             frames,
