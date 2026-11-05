@@ -3,6 +3,9 @@
 Uses URDF-based numerical IK and interpolated joint commands.
 --check-transport adds MPLib collision checking/RRT planning ONLY during
 transport and lowering of the already-grasped cube. Do not count its results as accessibility-planner experiments.
+Obstacle diagnostics: --scenario blocked-transport or blocked-destination.
+These enable collision checking and default to a 30 cm sideways relocation.
+The static obstacle is present from the start in both physics and planning.
 Only the cube and goal are repositioned, once immediately after reset.
 Installed robot assets and the robot's state are never rewritten/teleported.
 
@@ -188,13 +191,15 @@ def frozen_fetch_urdf(source, output, joint_positions, cube_in_tcp, cube_size):
         name, kind = joint.get('name'), joint.get('type')
         if name in ARM_NAMES and kind == 'continuous':
             # MPLib 0.1.1 cannot initialize OMPL with continuous revolute joints.
-            # Match this executor's finite IK search interval; do not wrap angles.
+            # Restrict planning to a half-turn either side of the measured pose
+            # (within IK limits), avoiding equivalent goals requiring full turns.
             joint.set('type', 'revolute')
             limit = joint.find('limit')
             if limit is None:
                 limit = ET.SubElement(joint, 'limit', effort='100', velocity='1')
-            limit.set('lower', str(-2 * np.pi))
-            limit.set('upper', str(2 * np.pi))
+            center = float(joint_positions[name])
+            limit.set('lower', str(max(-2 * np.pi, center - np.pi)))
+            limit.set('upper', str(min(2 * np.pi, center + np.pi)))
         if name not in ARM_NAMES:
             if kind != 'fixed':
                 if kind not in ('revolute', 'continuous', 'prismatic') or name not in joint_positions:
@@ -258,7 +263,7 @@ class TransportPlanner:
     No fallback to unchecked execution. Grasp/release contact is outside scope.
     """
     def __init__(self, urdf, srdf, root_pose, joint_positions, tcp_pose,
-                 environment_meshes, timestep, log):
+                 environment_meshes, timestep, log, environment_boxes=()):
         from mplib import Planner
         from mplib.pymp.collision_detection import fcl
         self.planner = Planner(urdf=urdf, srdf=srdf, move_group='gripper_link',
@@ -293,9 +298,15 @@ class TransportPlanner:
             obj = fcl.CollisionObject(mesh)
             self.geometries.append((mesh, obj))
             self.planner.set_normal_object(name, obj)
+        for spec in environment_boxes:
+            # Solid primitives detect containment as well as surface crossings.
+            geometry = fcl.Box(np.asarray(spec['full_size_m']) + 2 * spec.get('planning_padding_m', 0.0))
+            obj = fcl.CollisionObject(geometry, np.asarray(spec['center_m']))
+            self.geometries.append((geometry, obj))
+            self.planner.set_normal_object(spec['name'], obj)
         if not self.geometries:
             raise RuntimeError('No environment collision geometry exported.')
-        log['environment_objects'] = [x[0] for x in environment_meshes]
+        log['environment_objects'] = [x[0] for x in environment_meshes] + [x['name'] for x in environment_boxes]
         log['segments'] = []
 
     def check(self, q):
@@ -325,6 +336,10 @@ class TransportPlanner:
         record = {'stage': stage, 'status': 'checking', 'method': 'direct', 'frozen_joint_max_drift': max(drift.values(), default=0)}
         self.log['segments'].append(record)
         for label, q in [('start', start), ('goal', target)]:
+            limits = self.planner.joint_limits
+            if np.any(q < limits[:, 0] - 1e-7) or np.any(q > limits[:, 1] + 1e-7):
+                record.update(status='unknown', reason=f'{label} outside bounded planning joint range')
+                raise RuntimeError('Requested state is outside this bounded planning model; no movement sent.')
             collisions = self.check(q)
             if collisions:
                 record.update(status='rejected', reason=f'{label} collision', pairs=collisions)
@@ -350,11 +365,34 @@ class TransportPlanner:
             record['attempts'].append(diagnostic)
             if status != 'Exact solution':
                 continue
-            path = np.vstack([start, np.asarray(path), target])
+            path = np.asarray(path)
+            if not np.allclose(path[0], start, atol=1e-5) or not np.allclose(path[-1], target, atol=1e-5):
+                diagnostic['rejected_endpoint'] = 'Planner changed a joint-angle branch'
+                continue
+            path = np.vstack([start, path, target])
             collision = self.first_collision(path)
             if collision:
                 diagnostic['rejected_collision'] = collision
                 continue
+            # Shorten the raw RRT polyline only where a dense collision check
+            # approves the straight shortcut. Avoid stopping at hundreds of nodes.
+            diagnostic['raw_waypoints'] = len(path)
+            compact = [path[0]]
+            index, shortcut_checks = 0, 0
+            while index < len(path) - 1:
+                next_index = index + 1
+                if shortcut_checks < 200:
+                    for candidate in range(len(path) - 1, index + 1, -1):
+                        shortcut_checks += 1
+                        if self.first_collision([path[index], path[candidate]]) is None:
+                            next_index = candidate
+                            break
+                        if shortcut_checks >= 200:
+                            break
+                compact.append(path[next_index])
+                index = next_index
+            path = np.asarray(compact)
+            diagnostic['shortcut_waypoints'] = len(path)
             # Smooth time scaling on each straight segment preserves geometry.
             # Stop at corners: nominal peak speed <=0.4 rad/s, acceleration <=0.8 rad/s^2.
             commands = []
@@ -381,8 +419,29 @@ class TransportPlanner:
 
 
 
+def obstacle_spec(scenario, start_xy, destination_xy):
+    """Fixed diagnostic geometry, specified in world metres; full box dimensions."""
+    if scenario == "baseline":
+        return None
+    start, destination = np.asarray(start_xy), np.asarray(destination_xy)
+    if np.linalg.norm(destination - start) < 0.25:
+        raise ValueError("Obstacle tests require at least 25 cm between pickup and destination.")
+    if scenario == "blocked-transport":
+        center = (start + destination) / 2
+        size = [0.06, 0.04, 0.17]
+    elif scenario == "blocked-destination":
+        center = destination
+        size = [0.06, 0.06, 0.07]
+    else:
+        raise ValueError(f"Unknown scenario: {scenario}")
+    return dict(name="test_obstacle", full_size_m=size, planning_padding_m=0.005,
+                center_m=[float(center[0]), float(center[1]), size[2] / 2])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scenario", choices=["baseline", "blocked-transport", "blocked-destination"],
+                        default="baseline", help="Obstacle diagnostics automatically enable --check-transport.")
     parser.add_argument("--mode", choices=["lift", "place"], default="place")
     parser.add_argument("--cube-x", type=float, default=-0.35)
     parser.add_argument("--cube-y", type=float, default=0.05)
@@ -395,24 +454,31 @@ def main():
     parser.add_argument("--no-video", action="store_true")
     parser.add_argument("--output-dir", type=Path, default=None)
     args = parser.parse_args()
+    if args.scenario != "baseline":
+        args.check_transport = True
     if args.check_transport and args.mode != "place":
         parser.error("--check-transport requires --mode place.")
     if args.destination_x is None:
         args.destination_x = args.cube_x
     if args.destination_y is None:
-        args.destination_y = args.cube_y + 0.10
+        args.destination_y = args.cube_y + (0.10 if args.scenario == "baseline" else 0.30)
     if not np.isfinite([args.cube_x, args.cube_y, args.destination_x, args.destination_y]).all():
         parser.error("Cube and destination coordinates must be finite.")
     if args.mode == "place" and np.linalg.norm(
         [args.destination_x - args.cube_x, args.destination_y - args.cube_y]
     ) < 0.05:
         parser.error("Use a destination at least 5 cm from the start for this relocation demo.")
+    try:
+        obstacle_config = obstacle_spec(args.scenario, [args.cube_x, args.cube_y],
+                                       [args.destination_x, args.destination_y])
+    except ValueError as error:
+        parser.error(str(error))
     if args.output_dir is None:
         args.output_dir = Path("outputs/fetch_executor") / datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     if (args.output_dir / "result.json").exists():
         parser.error("Output already contains result.json; choose a fresh output directory.")
-    report = {"schema_version": 2, "success": False, "lift_success": False,
+    report = {"schema_version": 3, "success": False, "lift_success": False,
               "stage": "setup", "failure_stage": None, "mode": args.mode,
               "collision_aware_planner": False,
               "collision_planning_requested": args.check_transport,
@@ -424,16 +490,24 @@ def main():
                                 "backend": "cpu"},
               "limitations": ["no collision-aware planning", "tabletop cube only",
                               "stationary base", "placement height is a support proxy"]}
+    report["scenario"] = args.scenario
+    report["obstacle"] = obstacle_config
+    report["test_passed"] = None if args.scenario == "baseline" else False
+    report["test_outcome"] = "not_completed"
+    report["transport_started"] = False
+    report["obstacle_contact"] = {"threshold_n": 0.1, "peak_force_n": 0.0, "detected": False}
     if args.check_transport:
         report["limitations"] = ["collision checks cover transport/lowering only",
             "sampled checks at <=0.01 rad per joint, not continuous collision guarantees",
             "fixed base/body/fingers and rigid grasp assumed",
             "packaged Fetch self-collision exclusions retained",
             "ground support excluded; table collision geometry included",
-            "convex robot mesh approximation; no clearance margin",
+            "convex robot mesh approximation; no general robot/table clearance margin",
+            "test obstacle inflated by 5 mm for planning; physical dimensions unchanged",
             "no walking-route or accessibility validation",
-            "continuous arm joints bounded to [-2pi, 2pi] in planner",
-            "simulation tracking can deviate from the validated nominal path"]
+            "continuous arm joints bounded to +/-pi around measured pose within [-2pi, 2pi]",
+            "simulation tracking can deviate from the validated nominal path",
+            "seed controls scene reset; native RRT randomness is not seeded"]
     report["versions"] = {}
     for package in ["mani_skill", "numpy", "scipy", "sapien", "mplib"]:
         try:
@@ -451,7 +525,7 @@ def main():
 
         env = gym.make("PickCube-v1", robot_uids="fetch", control_mode="pd_joint_pos",
                        num_envs=1, obs_mode="state", sim_backend="cpu",
-                       render_mode="rgb_array", max_episode_steps=4000)
+                       render_mode="rgb_array", max_episode_steps=12000 if args.scenario != "baseline" else 4000)
         env.reset(seed=args.seed)
         task, agent = env.unwrapped, env.unwrapped.agent
         names = [joint.name for joint in agent.robot.get_active_joints()]
@@ -496,6 +570,15 @@ def main():
         task.cube.set_pose(sapien.Pose([args.cube_x, args.cube_y, cube_z]))
         goal = destination if args.mode == "place" else np.array([args.cube_x, args.cube_y, cube_z + 0.12])
         task.goal_site.set_pose(sapien.Pose(goal))
+        obstacle = None
+        if obstacle_config is not None:
+            builder = task.scene.create_actor_builder()
+            half_size = np.asarray(obstacle_config["full_size_m"]) / 2
+            builder.add_box_collision(half_size=half_size)
+            builder.add_box_visual(half_size=half_size, material=sapien.render.RenderMaterial(base_color=[0.85, 0.15, 0.10, 1.0]))
+            builder.initial_pose = sapien.Pose(obstacle_config["center_m"])
+            obstacle = builder.build_static(name=obstacle_config["name"])
+        obstacle_contact_bodies = list(agent.robot.get_links()) + [task.cube]
         gripper = 1.0
         carry_reference = None
         lost_grasp_steps = 0
@@ -511,6 +594,18 @@ def main():
             action[..., 8:11] = np.clip((body_target - current[body_ids]) / 0.1, -0.1, 0.1)
             _, _, _, truncated, info = env.step(action)
             steps += 1
+            if report["stage"] == "transport":
+                report["transport_started"] = True
+            if obstacle is not None:
+                for body in obstacle_contact_bodies:
+                    forces = array(task.scene.get_pairwise_contact_forces(body, obstacle)).reshape(-1, 3)
+                    force = float(np.linalg.norm(forces, axis=1).max())
+                    report["obstacle_contact"]["peak_force_n"] = max(
+                        report["obstacle_contact"]["peak_force_n"], force)
+                    if force > report["obstacle_contact"]["threshold_n"]:
+                        report["obstacle_contact"].update(detected=True, body=body.name, step=steps)
+                        report["test_outcome"] = "unexpected_obstacle_contact"
+                        raise RuntimeError(f"Unexpected obstacle contact with {body.name}: {force:.3f} N.")
             if not args.no_video and steps % 2 == 0:
                 frame = array(env.render())
                 if frame.ndim == 4:
@@ -689,7 +784,9 @@ def main():
         seed = qpos()[arm_ids]
         torso = transform(agent.torso_lift_link.pose)
         largest_jump = 0.0
+        joint_paths = []
         for path in paths:
+            joint_path = []
             for pose in path:
                 next_q = model.solve(pose, seed, torso)
                 jump = float(np.max(np.abs(next_q - seed)))
@@ -697,6 +794,8 @@ def main():
                 if jump > 0.35:
                     raise RuntimeError("Placement IK switches branches; stopping before transport.")
                 seed = next_q
+                joint_path.append(next_q.copy())
+            joint_paths.append(joint_path)
         report["placement_kinematic_preflight"] = {
             "passed": True, "waypoints": sum(map(len, paths)),
             "max_joint_waypoint_change_rad": largest_jump, "collision_checked": False}
@@ -714,6 +813,7 @@ def main():
             table_mesh = task.table_scene.table.get_first_collision_mesh(to_world_frame=True)
             if table_mesh is None:
                 raise RuntimeError("Table collision mesh was not available; no unchecked fallback.")
+            environment_meshes = [("table", table_mesh.vertices, table_mesh.faces)]
             collision_log = {"scope": ["transport", "lower for placement"],
                              "excluded_environment_objects": ["ground (robot support)"],
                              "self_collision_exclusion_count": exclusions,
@@ -722,13 +822,60 @@ def main():
             report["collision_planning"] = collision_log
             transport_planner = TransportPlanner(frozen_urdf, frozen_srdf,
                 transform(agent.robot.pose), dict(zip(names, qpos())), transform(agent.tcp.pose),
-                [("table", table_mesh.vertices, table_mesh.faces)], float(task.control_timestep), collision_log)
+                environment_meshes, float(task.control_timestep), collision_log,
+                environment_boxes=[obstacle_config] if obstacle is not None else [])
             report["collision_aware_planner"] = True
-            print("Collision planner ready: Fetch + held cube vs table; transport/lowering only.", flush=True)
+            print("Collision planner ready: Fetch + held cube vs " + ", ".join(collision_log["environment_objects"]) + "; transport/lowering only.", flush=True)
+
+        if obstacle is not None:
+            stage("preflight obstacle test")
+            start_collisions = transport_planner.check(qpos()[arm_ids])
+            carry_collisions = transport_planner.check(joint_paths[0][-1])
+            release_collisions = transport_planner.check(joint_paths[1][-1])
+            report["obstacle_preflight"] = dict(start=start_collisions,
+                carry_goal=carry_collisions, release_goal=release_collisions)
+            if start_collisions:
+                raise RuntimeError("Test setup invalid: initial held-object state is in collision.")
+            if args.scenario == "blocked-destination":
+                # Only a collision of the carried cube with THIS obstacle counts
+                # as the expected rejection. Other planner/IK errors are failures.
+                expected = any("test_obstacle" in (c["link_name1"], c["link_name2"])
+                               for c in release_collisions)
+                # MPLib may report only the first colliding robot link. Verify
+                # cube/obstacle volume overlap separately, including containment.
+                from mplib.pymp.collision_detection import fcl
+                cube_goal = pose_vector(release_pose @ cube_in_tcp)
+                cube_box = fcl.CollisionObject(fcl.Box(report["object_full_dimensions_m"]),
+                                               cube_goal[:3], cube_goal[3:])
+                block_box = fcl.CollisionObject(fcl.Box(obstacle_config["full_size_m"]),
+                                                np.asarray(obstacle_config["center_m"]))
+                cube_blocked = bool(fcl.collide(cube_box, block_box, fcl.CollisionRequest()).is_collision())
+                report["obstacle_preflight"]["cube_goal_volume_blocked"] = cube_blocked
+                expected = expected and cube_blocked
+                if not expected:
+                    raise RuntimeError("Test setup invalid: destination did not block the carried cube.")
+                report["test_passed"] = True
+                report["test_outcome"] = "expected_destination_rejection"
+                report["feasibility_status"] = "rejected_candidate_goal_collision"
+                print("TEST PASS: blocked destination rejected before transport; cube remains held.", flush=True)
+                return
+            if carry_collisions or release_collisions:
+                raise RuntimeError("Test setup invalid: detour requires clear carry and release goals.")
+            # Plan to the far side in one request. Small Cartesian waypoints
+            # inside the obstacle would be invalid goals and prevent a detour.
+            start_arm = qpos()[arm_ids]
+            direct_hit = transport_planner.first_collision([start_arm, joint_paths[0][-1]])
+            report["obstacle_preflight"]["direct_transport_collision"] = direct_hit
+            if direct_hit is None or not any("test_obstacle" in
+                    (c["link_name1"], c["link_name2"]) for c in direct_hit["pairs"]):
+                raise RuntimeError("Test setup invalid: direct transport does not hit the test obstacle.")
 
         stage("transport")
-        for pose in paths[0]:
-            reach(pose)
+        if obstacle is not None:
+            move_joints(joint_paths[0][-1], carry_pose)
+        else:
+            for pose in paths[0]:
+                reach(pose)
         stage("lower for placement")
         for pose in paths[1]:
             reach(pose)
@@ -770,8 +917,23 @@ def main():
         if not report["success"]:
             raise RuntimeError("Placement did not pass release, position, height, and settling checks.")
         print("PASS: cube relocated, released, and settled; gripper retreated.")
+        if args.scenario == "blocked-transport":
+            detours = [item for item in report["collision_planning"]["segments"]
+                       if item["stage"] == "transport" and item["method"] == "RRTConnect"
+                       and item["status"] == "validated"]
+            report["test_passed"] = bool(detours) and not report["obstacle_contact"]["detected"]
+            report["test_outcome"] = "detour_and_placement_passed" if report["test_passed"] else "detour_not_demonstrated"
+            if not report["test_passed"]:
+                raise RuntimeError("Placement completed but the requested detour test was not demonstrated.")
+            print("TEST PASS: blocked direct path, validated detour, and successful placement.", flush=True)
+        else:
+            report["test_outcome"] = "baseline_placement_passed"
     except Exception as error:
         report["error"] = str(error)
+        if args.scenario != "baseline":
+            report["test_passed"] = False
+            if report["test_outcome"] == "not_completed":
+                report["test_outcome"] = "stopped_without_test_pass"
         report["failure_stage"] = report["stage"]
         print(f"STOP at {report['stage']}: {error}", flush=True)
         raise
