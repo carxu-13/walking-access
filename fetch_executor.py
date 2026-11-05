@@ -1,13 +1,28 @@
-"""Fetch grasp/lift diagnostic for ManiSkill 3.0.1, CPU physics, one environment.
+"""Fetch pick/place prototype for ManiSkill 3.0.1, CPU physics, one environment.
 
-Uses URDF-based numerical IK and interpolated joint commands, NOT collision-aware
-motion planning. Do not count its results as accessibility-planner experiments.
+Uses URDF-based numerical IK and interpolated joint commands.
+--check-transport adds MPLib collision checking/RRT planning ONLY during
+transport and lowering of the already-grasped cube. Do not count its results as accessibility-planner experiments.
 Only the cube and goal are repositioned, once immediately after reset.
 Installed robot assets and the robot's state are never rewritten/teleported.
+
+Run --mode lift first to check the successful grasp-height configuration, then
+--mode place (default) for a 10 cm move in world +Y. Conservative speed is default;
+--fast enables the previously proposed 5 movement / 3 settling step minimums.
+Use --no-video for computation-only runs. --help does not import ManiSkill.
+Output includes result.json and optionally execution.gif, in a fresh directory.
+Placement success uses our own release/settling checks, not PickCube's success.
+No walking-route or mobile-base claims. Collision checks are sampled, with
+packaged self-collision exclusions; contact-rich grasp/release are not checked.
 """
 from pathlib import Path
 import argparse
+from datetime import datetime
+from importlib.metadata import version, PackageNotFoundError
 import json
+import os
+import shutil
+import time
 import xml.etree.ElementTree as ET
 
 import numpy as np
@@ -30,6 +45,47 @@ def array(value):
 
 def transform(pose):
     return array(pose.to_transformation_matrix()).reshape(-1, 4, 4)[0].copy()
+
+
+def translation_waypoints(start, end, spacing=0.01):
+    """Constant-orientation Cartesian waypoints; no collision checking."""
+    if spacing <= 0 or not np.isfinite(start).all() or not np.isfinite(end).all():
+        raise ValueError("Finite poses and positive spacing are required.")
+    if not np.allclose(start[:3, :3], end[:3, :3], atol=1e-7):
+        raise ValueError("Translation waypoints require constant orientation.")
+    count = max(1, int(np.ceil(np.linalg.norm(end[:3, 3] - start[:3, 3]) / spacing)))
+    poses = []
+    for fraction in np.linspace(0, 1, count + 1)[1:]:
+        pose = start.copy()
+        pose[:3, 3] = start[:3, 3] + fraction * (end[:3, 3] - start[:3, 3])
+        poses.append(pose)
+    return poses
+
+
+def placement_check(position, destination, linear_velocity, angular_velocity,
+                    grasped, tcp_position, fingers_open):
+    """One observed sample. Require several passing samples after retreat.
+
+    At-rest center height is a support proxy on the known tabletop, not a
+    general collision/contact test. Cube yaw is not a placement requirement.
+    """
+    position, destination = np.asarray(position), np.asarray(destination)
+    values = np.r_[position, destination, linear_velocity, angular_velocity, tcp_position]
+    if not np.isfinite(values).all():
+        return {"passed": False, "reason": "non-finite state"}
+    xy_error = float(np.linalg.norm(position[:2] - destination[:2]))
+    height_error = float(abs(position[2] - destination[2]))
+    speed = float(np.linalg.norm(linear_velocity))
+    angular_speed = float(np.linalg.norm(angular_velocity))
+    separation = float(np.linalg.norm(np.asarray(tcp_position) - position))
+    checks = dict(within_xy_tolerance=xy_error <= 0.02,
+                  at_table_height=height_error <= 0.005,
+                  settled=speed <= 0.01 and angular_speed <= 0.15,
+                  released=not bool(grasped), fingers_open=bool(fingers_open),
+                  gripper_retreated=separation >= 0.08)
+    return dict(passed=all(checks.values()), checks=checks, xy_error_m=xy_error,
+                height_error_m=height_error, linear_speed_m_s=speed,
+                angular_speed_rad_s=angular_speed, tcp_separation_m=separation)
 
 
 class ArmModel:
@@ -91,31 +147,318 @@ class ArmModel:
         return min(candidates, key=lambda q: np.linalg.norm(q - seed))
 
 
-def main():
-    import gymnasium as gym
-    import imageio.v2 as imageio
-    import mani_skill.envs  # Registers environments.
-    import sapien
+def pose_vector(matrix):
+    """4x4 transform to MPLib's xyz + wxyz convention."""
+    xyzw = Rotation.from_matrix(matrix[:3, :3]).as_quat()
+    return np.r_[matrix[:3, 3], xyzw[3], xyzw[:3]]
 
+
+def frozen_fetch_urdf(source, output, joint_positions, cube_in_tcp, cube_size):
+    """Copy assets by reference; bake non-arm joints into their fixed origins.
+
+    Include the held cube as an ordinary fixed robot link so both self and
+    environment checks include it. Only its intended gripper contacts are exempt.
+    """
+    source, output = Path(source).resolve(), Path(output)
+    tree = ET.parse(source)
+    root = tree.getroot()
+    for visual in list(root.findall('link/visual')):
+        for link in root.findall('link'):
+            if visual in list(link):
+                link.remove(visual)
+    import trimesh
+    mesh_dir = output.resolve().parent / 'collision_meshes'
+    mesh_dir.mkdir(exist_ok=True)
+    for index, mesh in enumerate(root.findall('.//mesh')):
+        filename = mesh.get('filename').removeprefix('package://')
+        path = (source.parent / filename).resolve()
+        if not path.is_file():
+            raise RuntimeError(f'Missing collision mesh: {path}')
+        # MPLib 0.1.1 expects an additional .convex.stl file for each mesh.
+        # Generate these only in this run directory; never modify installed assets.
+        copied = mesh_dir / f'{index}_{path.name}'
+        shutil.copyfile(path, copied)
+        hull_path = Path(str(copied) + '.convex.stl')
+        trimesh.load(str(path), force='mesh').convex_hull.export(str(hull_path))
+        mesh.set('filename', os.path.relpath(copied, output.resolve().parent))
+    fixed_edges, adjacent = [], []
+    for joint in root.findall('joint'):
+        parent, child = joint.find('parent').get('link'), joint.find('child').get('link')
+        adjacent.append((parent, child))
+        name, kind = joint.get('name'), joint.get('type')
+        if name in ARM_NAMES and kind == 'continuous':
+            # MPLib 0.1.1 cannot initialize OMPL with continuous revolute joints.
+            # Match this executor's finite IK search interval; do not wrap angles.
+            joint.set('type', 'revolute')
+            limit = joint.find('limit')
+            if limit is None:
+                limit = ET.SubElement(joint, 'limit', effort='100', velocity='1')
+            limit.set('lower', str(-2 * np.pi))
+            limit.set('upper', str(2 * np.pi))
+        if name not in ARM_NAMES:
+            if kind != 'fixed':
+                if kind not in ('revolute', 'continuous', 'prismatic') or name not in joint_positions:
+                    raise RuntimeError(f'Cannot freeze joint {name} ({kind}).')
+                origin = joint.find('origin')
+                if origin is None:
+                    origin = ET.SubElement(joint, 'origin')
+                rotation = Rotation.from_euler('xyz', np.fromstring(origin.get('rpy', '0 0 0'), sep=' '))
+                xyz = np.fromstring(origin.get('xyz', '0 0 0'), sep=' ')
+                axis = np.fromstring(joint.find('axis').get('xyz', '1 0 0'), sep=' ')
+                q = joint_positions[name]
+                if kind == 'prismatic':
+                    xyz += rotation.apply(axis * q)
+                else:
+                    rotation = rotation * Rotation.from_rotvec(axis * q)
+                origin.set('xyz', ' '.join(map(str, xyz)))
+                origin.set('rpy', ' '.join(map(str, rotation.as_euler('xyz'))))
+                joint.set('type', 'fixed')
+                for tag in ('axis', 'limit', 'dynamics', 'mimic', 'safety_controller', 'calibration'):
+                    for element in joint.findall(tag):
+                        joint.remove(element)
+            fixed_edges.append((parent, child))
+    # Preserve the packaged exclusions; add only adjacent or rigidly connected pairs.
+    original_srdf = source.with_suffix('.srdf')
+    if not original_srdf.is_file():
+        raise RuntimeError(f'Missing packaged self-collision exclusions: {original_srdf}')
+    srdf_root = ET.Element('robot', name=root.get('name', 'fetch'))
+    exclusions = {tuple(sorted((e.get('link1'), e.get('link2'))))
+                  for e in ET.parse(original_srdf).getroot().findall('disable_collisions')}
+    exclusions.update(tuple(sorted(pair)) for pair in adjacent)
+    groups = {link.get('name'): {link.get('name')} for link in root.findall('link')}
+    for a, b in fixed_edges:
+        merged = groups[a] | groups[b]
+        for name in merged:
+            groups[name] = merged
+    for group in groups.values():
+        exclusions.update(tuple(sorted((a, b))) for a in group for b in group if a != b)
+    link = ET.SubElement(root, 'link', name='carried_cube')
+    collision = ET.SubElement(link, 'collision')
+    geometry = ET.SubElement(collision, 'geometry')
+    ET.SubElement(geometry, 'box', size=' '.join(map(str, cube_size)))
+    joint = ET.SubElement(root, 'joint', name='carried_cube_joint', type='fixed')
+    ET.SubElement(joint, 'parent', link='gripper_link')
+    ET.SubElement(joint, 'child', link='carried_cube')
+    ET.SubElement(joint, 'origin', xyz=' '.join(map(str, cube_in_tcp[:3, 3])),
+                  rpy=' '.join(map(str, Rotation.from_matrix(cube_in_tcp[:3, :3]).as_euler('xyz'))))
+    for name in ('gripper_link', 'l_gripper_finger_link', 'r_gripper_finger_link'):
+        exclusions.add(tuple(sorted(('carried_cube', name))))
+    for a, b in sorted(exclusions):
+        ET.SubElement(srdf_root, 'disable_collisions', link1=a, link2=b, reason='Packaged or structural or grasp contact')
+    tree.write(output, encoding='utf-8', xml_declaration=True)
+    srdf_path = output.with_suffix('.srdf')
+    ET.ElementTree(srdf_root).write(srdf_path, encoding='utf-8', xml_declaration=True)
+    return str(output), str(srdf_path), len(exclusions)
+
+
+class TransportPlanner:
+    """MPLib 0.1.1 planning for the fixed-base, already-held-object phase only.
+
+    Checks are discretized at <=0.01 rad per joint, not continuous guarantees.
+    No fallback to unchecked execution. Grasp/release contact is outside scope.
+    """
+    def __init__(self, urdf, srdf, root_pose, joint_positions, tcp_pose,
+                 environment_meshes, timestep, log):
+        from mplib import Planner
+        from mplib.pymp.collision_detection import fcl
+        self.planner = Planner(urdf=urdf, srdf=srdf, move_group='gripper_link',
+                               user_joint_names=ARM_NAMES,
+                               joint_vel_limits=np.full(7, 0.4),
+                               joint_acc_limits=np.full(7, 0.8))
+        self.log, self.timestep = log, timestep
+        self.root_pose = root_pose.copy()
+        self.frozen = {k: v for k, v in joint_positions.items() if k not in ARM_NAMES}
+        if list(self.planner.user_joint_names) != ARM_NAMES or list(self.planner.move_group_joint_indices) != list(range(7)):
+            raise RuntimeError('MPLib arm joint order differs from the executor.')
+        self.planner.set_base_pose(pose_vector(root_pose))
+        q = np.array([joint_positions[n] for n in ARM_NAMES])
+        pin = self.planner.pinocchio_model
+        pin.compute_forward_kinematics(q)
+        raw = np.asarray(pin.get_link_pose(self.planner.move_group_link_id))
+        predicted = np.eye(4)
+        predicted[:3, 3] = raw[:3]
+        predicted[:3, :3] = Rotation.from_quat(raw[[4, 5, 6, 3]]).as_matrix()
+        predicted = root_pose @ predicted
+        error = np.linalg.norm(predicted[:3, 3] - tcp_pose[:3, 3])
+        angle = np.linalg.norm(Rotation.from_matrix(predicted[:3, :3].T @ tcp_pose[:3, :3]).as_rotvec())
+        log['model_position_error_m'], log['model_rotation_error_rad'] = float(error), float(angle)
+        if error > 0.002 or angle > 0.01:
+            raise RuntimeError('Frozen collision-model FK does not match simulation.')
+        self.geometries = []  # Retain native objects for the lifetime of the planner.
+        for name, vertices, faces in environment_meshes:
+            mesh = fcl.BVHModel()
+            mesh.beginModel(len(faces), len(vertices))
+            mesh.addSubModel(np.asarray(vertices, dtype=float), np.asarray(faces, dtype=np.int32))
+            mesh.endModel()
+            obj = fcl.CollisionObject(mesh)
+            self.geometries.append((mesh, obj))
+            self.planner.set_normal_object(name, obj)
+        if not self.geometries:
+            raise RuntimeError('No environment collision geometry exported.')
+        log['environment_objects'] = [x[0] for x in environment_meshes]
+        log['segments'] = []
+
+    def check(self, q):
+        collisions = self.planner.check_for_self_collision(qpos=q) + self.planner.check_for_env_collision(qpos=q)
+        return [{key: str(getattr(c, key, '')) for key in
+                 ('collision_type', 'object_name1', 'object_name2', 'link_name1', 'link_name2')}
+                for c in collisions]
+
+    def first_collision(self, path):
+        path = np.asarray(path, dtype=float)
+        if path.ndim != 2 or path.shape[1] != 7 or not np.isfinite(path).all() or len(path) < 1:
+            raise RuntimeError('Invalid joint path.')
+        for i in range(max(1, len(path) - 1)):
+            a, b = path[i], path[min(i + 1, len(path) - 1)]
+            count = max(1, int(np.ceil(np.max(np.abs(b - a)) / 0.01)))
+            for t in np.linspace(0, 1, count + 1):
+                collisions = self.check(a + t * (b - a))
+                if collisions:
+                    return {'segment': i, 'fraction': float(t), 'pairs': collisions}
+        return None
+
+    def plan(self, start, target, direct, joint_positions, root_pose, stage):
+        # A frozen-base model is only valid while the actual frozen joints stay put.
+        drift = {n: float(abs(joint_positions[n] - value)) for n, value in self.frozen.items()}
+        if max(drift.values(), default=0) > 0.003 or not np.allclose(root_pose, self.root_pose, atol=0.001):
+            raise RuntimeError('Non-arm state drifted beyond the frozen collision model tolerance.')
+        record = {'stage': stage, 'status': 'checking', 'method': 'direct', 'frozen_joint_max_drift': max(drift.values(), default=0)}
+        self.log['segments'].append(record)
+        for label, q in [('start', start), ('goal', target)]:
+            collisions = self.check(q)
+            if collisions:
+                record.update(status='rejected', reason=f'{label} collision', pairs=collisions)
+                raise RuntimeError(f'Collision planner rejected {label}; see collision_planning in result.json.')
+        blocked = self.first_collision(np.vstack([start, direct]))
+        record['direct_collision'] = blocked
+        if blocked is None:
+            record.update(status='validated', command_count=len(direct))
+            return direct
+        record['method'] = 'RRTConnect'
+        print('  Direct joint path blocked; searching with RRTConnect...', flush=True)
+        # Use the raw OMPL polyline. MPLib's TOPP spline can round corners
+        # into obstacles even when its original path was clear.
+        self.planner.planning_world.set_use_point_cloud(False)
+        self.planner.planning_world.set_use_attach(False)
+        self.planner.robot.set_qpos(start.copy(), True)
+        record['attempts'] = []
+        for attempt in range(3):
+            status, path = self.planner.planner.plan(start.copy(), [target.copy()],
+                range=0.05, time=1.5, fixed_joints=set(), planner_name='RRTConnect',
+                no_simplification=True, verbose=False)
+            diagnostic = {'status': str(status)}
+            record['attempts'].append(diagnostic)
+            if status != 'Exact solution':
+                continue
+            path = np.vstack([start, np.asarray(path), target])
+            collision = self.first_collision(path)
+            if collision:
+                diagnostic['rejected_collision'] = collision
+                continue
+            # Smooth time scaling on each straight segment preserves geometry.
+            # Stop at corners: nominal peak speed <=0.4 rad/s, acceleration <=0.8 rad/s^2.
+            commands = []
+            for a, b in zip(path[:-1], path[1:]):
+                delta = float(np.max(np.abs(b - a)))
+                if delta < 1e-10:
+                    continue
+                duration = max(1.5 * delta / 0.4, np.sqrt(6 * delta / 0.8))
+                count = max(2, int(np.ceil(duration / self.timestep)))
+                for fraction in np.linspace(0, 1, count + 1)[1:]:
+                    weight = fraction * fraction * (3 - 2 * fraction)
+                    commands.append(a + weight * (b - a))
+            if not commands:
+                commands = [target.copy()]
+            commands = np.asarray(commands)
+            collision = self.first_collision(np.vstack([start, commands]))
+            if collision:
+                diagnostic['rejected_command_collision'] = collision
+                continue
+            record.update(status='validated', command_count=len(commands), retiming='per-segment smoothstep')
+            return commands
+        record.update(status='unknown', reason='No candidate passed final collision validation')
+        raise RuntimeError('No validated path found after three bounded attempts; no movement sent. Feasibility remains unknown.')
+
+
+
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=["lift", "place"], default="place")
     parser.add_argument("--cube-x", type=float, default=-0.35)
     parser.add_argument("--cube-y", type=float, default=0.05)
-    parser.add_argument("--output-dir", type=Path, default=Path("outputs/fetch_executor"))
+    parser.add_argument("--destination-x", type=float, default=None)
+    parser.add_argument("--destination-y", type=float, default=None)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--check-transport", action="store_true",
+                        help="Collision-check transport/lowering; use RRTConnect if direct path is blocked.")
+    parser.add_argument("--fast", action="store_true")
+    parser.add_argument("--no-video", action="store_true")
+    parser.add_argument("--output-dir", type=Path, default=None)
     args = parser.parse_args()
+    if args.check_transport and args.mode != "place":
+        parser.error("--check-transport requires --mode place.")
+    if args.destination_x is None:
+        args.destination_x = args.cube_x
+    if args.destination_y is None:
+        args.destination_y = args.cube_y + 0.10
+    if not np.isfinite([args.cube_x, args.cube_y, args.destination_x, args.destination_y]).all():
+        parser.error("Cube and destination coordinates must be finite.")
+    if args.mode == "place" and np.linalg.norm(
+        [args.destination_x - args.cube_x, args.destination_y - args.cube_y]
+    ) < 0.05:
+        parser.error("Use a destination at least 5 cm from the start for this relocation demo.")
+    if args.output_dir is None:
+        args.output_dir = Path("outputs/fetch_executor") / datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    report = {"success": False, "stage": "setup", "collision_aware_planner": False}
+    if (args.output_dir / "result.json").exists():
+        parser.error("Output already contains result.json; choose a fresh output directory.")
+    report = {"schema_version": 2, "success": False, "lift_success": False,
+              "stage": "setup", "failure_stage": None, "mode": args.mode,
+              "collision_aware_planner": False,
+              "collision_planning_requested": args.check_transport,
+              "feasibility_status": "unknown", "seed": args.seed,
+              "action": {"object_id": "cube", "placement_id": "table_destination",
+                         "destination_xy_m": [args.destination_x, args.destination_y]},
+              "configuration": {"grasp_offset_m": 0.01, "lift_distance_m": 0.12,
+                                "fast": args.fast, "control_mode": "pd_joint_pos",
+                                "backend": "cpu"},
+              "limitations": ["no collision-aware planning", "tabletop cube only",
+                              "stationary base", "placement height is a support proxy"]}
+    if args.check_transport:
+        report["limitations"] = ["collision checks cover transport/lowering only",
+            "sampled checks at <=0.01 rad per joint, not continuous collision guarantees",
+            "fixed base/body/fingers and rigid grasp assumed",
+            "packaged Fetch self-collision exclusions retained",
+            "ground support excluded; table collision geometry included",
+            "convex robot mesh approximation; no clearance margin",
+            "no walking-route or accessibility validation",
+            "continuous arm joints bounded to [-2pi, 2pi] in planner",
+            "simulation tracking can deviate from the validated nominal path"]
+    report["versions"] = {}
+    for package in ["mani_skill", "numpy", "scipy", "sapien", "mplib"]:
+        try:
+            report["versions"][package] = version(package)
+        except PackageNotFoundError:
+            report["versions"][package] = "not installed"
     frames = []
     env = None
+    steps = 0
+    started = time.perf_counter()
     try:
+        import gymnasium as gym
+        import mani_skill.envs  # Registers environments.
+        import sapien
+
         env = gym.make("PickCube-v1", robot_uids="fetch", control_mode="pd_joint_pos",
                        num_envs=1, obs_mode="state", sim_backend="cpu",
-                       render_mode="rgb_array", max_episode_steps=2000)
-        env.reset(seed=0)
+                       render_mode="rgb_array", max_episode_steps=4000)
+        env.reset(seed=args.seed)
         task, agent = env.unwrapped, env.unwrapped.agent
         names = [joint.name for joint in agent.robot.get_active_joints()]
         arm_ids = [names.index(name) for name in ARM_NAMES]
         body_ids = [names.index(name) for name in agent.body_joint_names]
         base_ids = [names.index(name) for name in agent.base_joint_names]
+        finger_ids = [names.index(name) for name in agent.gripper_joint_names]
         controller = agent.controller.controllers
         if list(controller) != ["arm", "gripper", "body", "base"]:
             raise RuntimeError("Unexpected controller component order.")
@@ -130,6 +473,8 @@ def main():
             return array(agent.robot.get_qpos()).reshape(-1).copy()
 
         initial = qpos()
+        report["initial_robot_state"] = {"joint_names": names, "qpos": initial.tolist(),
+                                         "root_pose_wxyz": array(agent.robot.pose.raw_pose).reshape(-1).tolist()}
         body_target, base_start = initial[body_ids], initial[base_ids]
         model = ArmModel(agent.urdf_arm_ik_path)
         predicted = model.fk(initial[arm_ids], transform(agent.torso_lift_link.pose))
@@ -145,13 +490,19 @@ def main():
 
         # Controlled diagnostic scene: axis-aligned cube, closer to the fixed base.
         cube_z = float(array(task.cube.pose.p).reshape(-1, 3)[0, 2])
+        destination = np.array([args.destination_x, args.destination_y, cube_z])
+        report["requested_destination_m"] = destination.tolist()
+        report["object_full_dimensions_m"] = [float(task.cube_half_size) * 2] * 3
         task.cube.set_pose(sapien.Pose([args.cube_x, args.cube_y, cube_z]))
-        task.goal_site.set_pose(sapien.Pose([args.cube_x, args.cube_y, cube_z + 0.12]))
+        goal = destination if args.mode == "place" else np.array([args.cube_x, args.cube_y, cube_z + 0.12])
+        task.goal_site.set_pose(sapien.Pose(goal))
         gripper = 1.0
-        steps = 0
+        carry_reference = None
+        lost_grasp_steps = 0
+        transport_planner = None
 
         def step(arm_target):
-            nonlocal steps
+            nonlocal steps, lost_grasp_steps
             current = qpos()
             action = np.zeros(env.action_space.shape, dtype=np.float32)
             action[..., :7] = arm_target
@@ -160,7 +511,7 @@ def main():
             action[..., 8:11] = np.clip((body_target - current[body_ids]) / 0.1, -0.1, 0.1)
             _, _, _, truncated, info = env.step(action)
             steps += 1
-            if steps % 2 == 0:
+            if not args.no_video and steps % 2 == 0:
                 frame = array(env.render())
                 if frame.ndim == 4:
                     frame = frame[0]
@@ -175,15 +526,30 @@ def main():
                 raise RuntimeError("Base drift exceeded tolerance; inspect the video.")
             if abs(qpos()[names.index("torso_lift_joint")] - initial[names.index("torso_lift_joint")]) > 0.01:
                 raise RuntimeError("Torso drift exceeded 1 cm; inspect the video.")
+            if carry_reference is not None:
+                tcp = transform(agent.tcp.pose)
+                cube_now = array(task.cube.pose.p).reshape(-1, 3)[0]
+                relative = tcp[:3, :3].T @ (cube_now - tcp[:3, 3])
+                lost = (not bool(array(agent.is_grasping(task.cube)).all()) or
+                        np.linalg.norm(relative - carry_reference) > 0.02)
+                lost_grasp_steps = lost_grasp_steps + 1 if lost else 0
+                if lost_grasp_steps >= 5:
+                    raise RuntimeError("Grasp lost or object slipped >2 cm during transport/lowering.")
             return info
 
         def move_joints(target, tcp_target):
             start = qpos()[arm_ids]
             # Smooth interpolation, capped at ~0.02 rad per control step.
-            count = max(5, int(np.ceil(1.5 * np.max(np.abs(target - start)) / 0.02)))
-            for fraction in np.linspace(0, 1, count + 1)[1:]:
-                weight = fraction * fraction * (3 - 2 * fraction)
-                step(start + weight * (target - start))
+            count = max(5 if args.fast else 15,
+                        int(np.ceil(1.5 * np.max(np.abs(target - start)) / 0.02)))
+            fractions = np.linspace(0, 1, count + 1)[1:]
+            weights = fractions * fractions * (3 - 2 * fractions)
+            commands = start + weights[:, None] * (target - start)
+            if transport_planner is not None:
+                commands = transport_planner.plan(start, target, commands,
+                    dict(zip(names, qpos())), transform(agent.robot.pose), report["stage"])
+            for command in commands:
+                step(command)
             def tracking_errors():
                 actual = transform(agent.tcp.pose)
                 distance = float(np.linalg.norm(actual[:3, 3] - tcp_target[:3, 3]))
@@ -203,7 +569,7 @@ def main():
                 stable_steps = stable_steps + 1 if (
                     joint_error < 0.02 and distance <= 0.008 and angle <= 0.05
                 ) else 0
-                if stable_steps >= 3:
+                if stable_steps >= (3 if args.fast else 5):
                     settled = True
                     break
             diagnostic = {
@@ -227,8 +593,11 @@ def main():
                 )
 
         def reach(target, restarts=False):
-            solution = model.solve(target, qpos()[arm_ids],
+            current_arm = qpos()[arm_ids]
+            solution = model.solve(target, current_arm,
                                    transform(agent.torso_lift_link.pose), restarts)
+            if carry_reference is not None and np.max(np.abs(solution - current_arm)) > 0.35:
+                raise RuntimeError("Live carry IK switches branches; no motion sent.")
             move_joints(solution, target)
             actual = transform(agent.tcp.pose)
             distance = float(np.linalg.norm(actual[:3, 3] - target[:3, 3]))
@@ -239,6 +608,8 @@ def main():
 
         def stage(name):
             report["stage"] = name
+            report.setdefault("stage_events", []).append(
+                {"stage": name, "step": steps, "elapsed_wall_seconds": time.perf_counter() - started})
             print(f"\nStage: {name}", flush=True)
 
         stage("open and settle")
@@ -261,6 +632,7 @@ def main():
         reach(target, restarts=True)
 
         stage("descend")
+        # User-validated fix: the last 1 cm of the old descent hit the table.
         for height in np.linspace(0.18, 0.01, 18)[1:]:
             target[:3, 3] = cube + [0, 0, height]
             reach(target)
@@ -274,7 +646,6 @@ def main():
             raise RuntimeError("No verified two-finger grasp; stopping before lift.")
 
         stage("lift")
-        # Lift from the revised grasp height.
         for height in np.linspace(0.01, 0.13, 13)[1:]:
             target[:3, 3] = cube + [0, 0, height]
             reach(target)
@@ -287,21 +658,153 @@ def main():
             rise = float(array(task.cube.pose.p).reshape(-1, 3)[0, 2] - cube[2])
             checks.append(bool(array(agent.is_grasping(task.cube)).all()) and rise >= 0.08)
         report["cube_rise_m"] = rise
-        report["success"] = bool(all(checks[-10:]))
-        report["steps"] = steps
-        if not report["success"]:
+        report["lift_success"] = bool(all(checks[-10:]))
+        if not report["lift_success"]:
             raise RuntimeError("Cube was not held at least 8 cm above its starting height.")
         print("PASS: verified grasp and sustained cube lift.")
+        if args.mode == "lift":
+            report["success"] = True
+            return
+
+        # Measure the actual held-object offset instead of assuming the TCP is
+        # at the cube center. Keep the proven downward orientation for all moves.
+        held_tcp = transform(agent.tcp.pose)
+        held_cube = array(task.cube.pose.p).reshape(-1, 3)[0].copy()
+        carry_reference = held_tcp[:3, :3].T @ (held_cube - held_tcp[:3, 3])
+        report["held_cube_offset_in_tcp_m"] = carry_reference.tolist()
+        carry_pose = held_tcp.copy()
+        carry_pose[:2, 3] += destination[:2] - held_cube[:2]
+        release_pose = carry_pose.copy()
+        # Release 3 mm above the expected resting height; settling is verified.
+        release_pose[:3, 3] = destination + [0, 0, 0.003] - held_tcp[:3, :3] @ carry_reference
+        if release_pose[2, 3] < cube_z + 0.01:
+            raise RuntimeError("Measured grasp would require going below the validated TCP floor.")
+        retreat_pose = release_pose.copy()
+        retreat_pose[2, 3] += 0.12
+
+        stage("preflight placement IK")
+        paths = [translation_waypoints(held_tcp, carry_pose),
+                 translation_waypoints(carry_pose, release_pose),
+                 translation_waypoints(release_pose, retreat_pose)]
+        seed = qpos()[arm_ids]
+        torso = transform(agent.torso_lift_link.pose)
+        largest_jump = 0.0
+        for path in paths:
+            for pose in path:
+                next_q = model.solve(pose, seed, torso)
+                jump = float(np.max(np.abs(next_q - seed)))
+                largest_jump = max(largest_jump, jump)
+                if jump > 0.35:
+                    raise RuntimeError("Placement IK switches branches; stopping before transport.")
+                seed = next_q
+        report["placement_kinematic_preflight"] = {
+            "passed": True, "waypoints": sum(map(len, paths)),
+            "max_joint_waypoint_change_rad": largest_jump, "collision_checked": False}
+
+        if args.check_transport:
+            stage("initialize transport collision planner")
+            if version("mplib") != "0.1.1":
+                raise RuntimeError("This adapter was tested with mplib 0.1.1; preserve the working environment.")
+            cube_in_tcp = np.linalg.inv(transform(agent.tcp.pose)) @ transform(task.cube.pose)
+            frozen_urdf, frozen_srdf, exclusions = frozen_fetch_urdf(
+                agent.urdf_path, args.output_dir / "fetch_transport_model.urdf",
+                dict(zip(names, qpos())), cube_in_tcp, report["object_full_dimensions_m"])
+            # This diagnostic is restricted to PickCube's table + cube scene.
+            # Ground is intentionally omitted because Fetch rests on it.
+            table_mesh = task.table_scene.table.get_first_collision_mesh(to_world_frame=True)
+            if table_mesh is None:
+                raise RuntimeError("Table collision mesh was not available; no unchecked fallback.")
+            collision_log = {"scope": ["transport", "lower for placement"],
+                             "excluded_environment_objects": ["ground (robot support)"],
+                             "self_collision_exclusion_count": exclusions,
+                             "joint_sample_spacing_rad": 0.01,
+                             "held_object": "cube", "all_requested_segments_validated": False}
+            report["collision_planning"] = collision_log
+            transport_planner = TransportPlanner(frozen_urdf, frozen_srdf,
+                transform(agent.robot.pose), dict(zip(names, qpos())), transform(agent.tcp.pose),
+                [("table", table_mesh.vertices, table_mesh.faces)], float(task.control_timestep), collision_log)
+            report["collision_aware_planner"] = True
+            print("Collision planner ready: Fetch + held cube vs table; transport/lowering only.", flush=True)
+
+        stage("transport")
+        for pose in paths[0]:
+            reach(pose)
+        stage("lower for placement")
+        for pose in paths[1]:
+            reach(pose)
+
+        if transport_planner is not None:
+            report["collision_planning"]["all_requested_segments_validated"] = True
+            count = len(report["collision_planning"]["segments"])
+            print(f"PASS: {count} transport/lowering segments collision-validated before execution.", flush=True)
+            transport_planner = None  # Opening/release and retreat are outside this phase's model.
+        stage("release")
+        carry_reference = None
+        gripper = 1.0
+        hold = qpos()[arm_ids]
+        for _ in range(30):
+            step(hold)
+        if bool(array(agent.is_grasping(task.cube)).any()):
+            raise RuntimeError("Cube still grasped after opening; stopping before retreat.")
+        if not bool((qpos()[finger_ids] >= 0.035).all()):
+            raise RuntimeError("Fingers did not open sufficiently for retreat.")
+
+        stage("retreat")
+        for pose in paths[2]:
+            reach(pose)
+
+        stage("verify placement")
+        hold = qpos()[arm_ids]
+        samples = []
+        for _ in range(60):
+            step(hold)
+            samples.append(placement_check(
+                array(task.cube.pose.p).reshape(-1, 3)[0], destination,
+                array(task.cube.get_linear_velocity()).reshape(-1, 3)[0],
+                array(task.cube.get_angular_velocity()).reshape(-1, 3)[0],
+                bool(array(agent.is_grasping(task.cube)).any()),
+                array(agent.tcp.pose.p).reshape(-1, 3)[0],
+                bool((qpos()[finger_ids] >= 0.035).all())))
+        report["placement_samples"] = samples[-10:]
+        report["success"] = bool(all(sample["passed"] for sample in samples[-10:]))
+        if not report["success"]:
+            raise RuntimeError("Placement did not pass release, position, height, and settling checks.")
+        print("PASS: cube relocated, released, and settled; gripper retreated.")
     except Exception as error:
         report["error"] = str(error)
+        report["failure_stage"] = report["stage"]
         print(f"STOP at {report['stage']}: {error}", flush=True)
         raise
     finally:
+        report["steps"] = steps
+        report["elapsed_wall_seconds"] = time.perf_counter() - started
+        report["video_frame_count"] = len(frames)
         if env is not None:
-            env.close()
+            try:
+                agent, task = env.unwrapped.agent, env.unwrapped
+                report["simulation_seconds"] = steps * float(task.control_timestep)
+                report["final_object_state"] = {
+                    "object_id": "cube", "pose_wxyz": array(task.cube.pose.raw_pose).reshape(-1).tolist(),
+                    "linear_velocity": array(task.cube.get_linear_velocity()).reshape(-1).tolist(),
+                    "angular_velocity": array(task.cube.get_angular_velocity()).reshape(-1).tolist()}
+                report["final_robot_state"] = {
+                    "joint_names": [j.name for j in agent.robot.get_active_joints()],
+                    "qpos": array(agent.robot.get_qpos()).reshape(-1).tolist(),
+                    "root_pose_wxyz": array(agent.robot.pose.raw_pose).reshape(-1).tolist()}
+            except Exception as state_error:
+                report["state_capture_error"] = str(state_error)
+            try:
+                env.close()
+            except Exception as close_error:
+                report["close_error"] = str(close_error)
         (args.output_dir / "result.json").write_text(json.dumps(report, indent=2))
         if frames:
-            imageio.mimsave(args.output_dir / "execution.gif", frames, duration=100, loop=0)
+            try:
+                import imageio.v2 as imageio
+                imageio.mimsave(args.output_dir / "execution.gif", frames, duration=100, loop=0)
+            except Exception as video_error:
+                report["video_error"] = str(video_error)
+                (args.output_dir / "result.json").write_text(json.dumps(report, indent=2))
         print(f"Results: {args.output_dir.resolve()}")
 
 
