@@ -180,7 +180,7 @@ def main():
         def move_joints(target, tcp_target):
             start = qpos()[arm_ids]
             # Smooth interpolation, capped at ~0.02 rad per control step.
-            count = max(15, int(np.ceil(1.5 * np.max(np.abs(target - start)) / 0.02)))
+            count = max(5, int(np.ceil(1.5 * np.max(np.abs(target - start)) / 0.02)))
             for fraction in np.linspace(0, 1, count + 1)[1:]:
                 weight = fraction * fraction * (3 - 2 * fraction)
                 step(start + weight * (target - start))
@@ -203,7 +203,7 @@ def main():
                 stable_steps = stable_steps + 1 if (
                     joint_error < 0.02 and distance <= 0.008 and angle <= 0.05
                 ) else 0
-                if stable_steps >= 5:
+                if stable_steps >= 3:
                     settled = True
                     break
             diagnostic = {
