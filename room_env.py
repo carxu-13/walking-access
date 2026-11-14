@@ -92,7 +92,8 @@ def finger_vertices(urdf, links):
                 xyz = np.fromstring(origin.get("xyz", "0 0 0"), sep=" ")
                 points = Rotation.from_euler("xyz", rpy).apply(points) + xyz
             parts.append(points)
-        vertices[link.name] = np.vstack(parts)
+        if parts:
+            vertices[link.name] = np.vstack(parts)
     return vertices
 
 
@@ -178,7 +179,37 @@ def placement_path(model, start, end, seed, torso, label, diagnostics):
     return path
 
 
-def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None):
+def choose_retreat(scene, base_pose, link_boxes):
+    """Sample a straight backward sweep and require clearance at the endpoint."""
+    import numpy as np
+    heading = base_pose[:2,0]
+    if abs(base_pose[2,0]) > .01:
+        raise RuntimeError("Retreat requires a level base")
+    origin = base_pose[:2,3]
+    obstacles = []
+    for obj in scene["fixed"] + scene["movable"]:
+        center, half = np.array(obj["center_m"]), np.array(obj["size_m"])/2
+        obstacles.append((center-half, center+half))
+    candidate = deepcopy(scene)
+    candidate["robot"]["footprint_size_m"] = [v+.04 for v in scene["robot"]["footprint_size_m"]]
+    for distance in np.arange(0., 2.01, .01):
+        delta = np.r_[-distance*heading, 0.]
+        for lower, upper in link_boxes:
+            if any(np.all(upper+delta > lo) and np.all(lower+delta < hi)
+                   for lo, hi in obstacles):
+                raise RuntimeError("Straight retreat sweep intersects scene geometry")
+        candidate["robot"]["root_xyz_m"][:2] = (origin-distance*heading).tolist()
+        # Stay within the room with the declared base footprint.
+        half = np.array(candidate["robot"]["footprint_size_m"])/2
+        xy = np.array(candidate["robot"]["root_xyz_m"][:2])
+        if np.any(xy-half < scene["bounds_xy_m"][0]) or np.any(xy+half > scene["bounds_xy_m"][1]):
+            break
+        if distance >= .10 and all(v["accessible"] for v in route_summary(candidate).values()):
+            return xy
+    raise RuntimeError("No route-clearing position found along a straight backward retreat")
+
+
+def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None, base_retreat=False):
     import numpy as np
     from scipy.spatial.transform import Rotation
     from fetch_executor import ARM_NAMES, ArmModel, array, transform
@@ -216,10 +247,11 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
     target_z = None
     report["tip_extension_m"] = tip_extension
 
-    def step(q):
+    def step(q, base_speed=0.):
         action = np.zeros(env.action_space.shape, dtype=np.float32)
         action[..., :7] = q
         action[..., 7] = grip
+        action[..., 11] = base_speed
         action[..., 8:11] = np.clip((body_goal - joints()[body]) / .1, -.1, .1)
         _, _, _, truncated, _ = env.step(action)
         report["steps"] += 1
@@ -228,7 +260,7 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
         if array(truncated).any():
             raise RuntimeError("Episode time limit reached")
         now = transform(agent.base_link.pose)
-        if np.linalg.norm(now[:2, 3] - base[:2, 3]) > .01:
+        if report["stage"] != "base retreat" and np.linalg.norm(now[:2, 3] - base[:2, 3]) > .01:
             raise RuntimeError("Base moved more than 1 cm")
         heights = {}
         for finger in fingers:
@@ -396,12 +428,83 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
             w,h = robot["footprint_size_m"]
             robot.update(yaw_rad=0, measured_yaw_rad=yaw,
                          footprint_size_m=[c*w+s*h,s*w+c*h])
+            report["routes_before_base_retreat"] = route_summary(final)
+            if base_retreat:
+                if not report["placement_success"]:
+                    raise RuntimeError("Placement verification failed before base retreat")
+                stage("base retreat")
+                links = agent.robot.get_links()
+                geometry_all = finger_vertices(agent.urdf_path, links)
+                boxes = []
+                for link in links:
+                    if link.name in geometry_all:
+                        pose = transform(link.pose)
+                        points = geometry_all[link.name] @ pose[:3,:3].T + pose[:3,3]
+                        boxes.append((points.min(axis=0), points.max(axis=0)))
+                target_xy = choose_retreat(final, base_pose, boxes)
+                report["base_retreat"] = dict(target_xy_m=target_xy.tolist(),
+                    check="sampled translated collision-mesh AABBs and runtime contacts",
+                    passed=False)
+                heading = base_pose[:2,0].copy()
+                start_xy = base_pose[:2,3].copy()
+                length = float(np.linalg.norm(target_xy-start_xy))
+                previous_progress = 0.
+                hold = joints()[arm].copy()
+                try:
+                    for index in range(1600):
+                        actual = transform(agent.base_link.pose)
+                        progress = float((start_xy-actual[:2,3]) @ heading)
+                        lateral = actual[:2,3] - start_xy + progress*heading
+                        yaw_error = math.atan2(actual[1,0], actual[0,0]) - yaw
+                        if np.linalg.norm(lateral) > .015 or abs(yaw_error) > .03:
+                            raise RuntimeError("Base drift exceeded retreat tolerance")
+                        remaining = length-progress
+                        if abs(remaining) < .005:
+                            break
+                        step(hold, float(np.clip(-1.5*remaining, -.08, .03)))
+                        for link in links:
+                            for name in [o["id"] for o in layout["fixed"]+layout["movable"]]:
+                                force = task.scene.get_pairwise_contact_forces(link, task.objects[name])
+                                if np.linalg.norm(array(force)) > 1.:
+                                    raise RuntimeError(f"Retreat contact between {link.name} and {name}")
+                        if (index+1) % 100 == 0:
+                            print(f"Base retreat: {progress:.3f} / {length:.3f} m", flush=True)
+                            if progress-previous_progress < .005:
+                                report["base_retreat"]["stall_diagnostics"] = {
+                                    "base_pose_xyz_m": actual[:3,3].tolist(),
+                                    "root_joint_positions": joints()[:3].tolist(),
+                                    "root_joint_velocities": array(agent.robot.get_qvel()).reshape(-1)[:3].tolist(),
+                                    "commanded_forward_speed": float(np.clip(-1.5*remaining, -.08, .03)),
+                                    "floor_contact_force_n": {
+                                        link.name: float(np.linalg.norm(array(
+                                            task.scene.get_pairwise_contact_forces(link, task.objects["floor"]))))
+                                        for link in (agent.base_link, agent.l_wheel_link, agent.r_wheel_link)
+                                    },
+                                }
+                                raise RuntimeError("Base retreat stalled; see base_retreat.stall_diagnostics")
+                            previous_progress = progress
+                    else:
+                        raise RuntimeError("Base retreat exceeded step budget")
+                finally:
+                    for _ in range(10):
+                        step(hold)
+                actual = transform(agent.base_link.pose)
+                report["base_retreat"]["final_xy_m"] = actual[:2,3].tolist()
+                report["base_retreat"]["passed"] = bool(np.linalg.norm(actual[:2,3]-target_xy) < .015)
+                robot["root_xyz_m"] = actual[:3,3].tolist()
+                actual_yaw = math.atan2(actual[1,0],actual[0,0])
+                c,s = abs(math.cos(actual_yaw)),abs(math.sin(actual_yaw))
+                robot.update(measured_yaw_rad=actual_yaw, footprint_size_m=[c*w+s*h,s*w+c*h])
+                obj["center_m"] = cube_xyz().tolist()
+                obj["size_m"] = (abs(transform(cube.pose)[:3,:3]) @ layout["movable"][0]["size_m"]).tolist()
+                if np.linalg.norm(cube_xyz()[:2]-destination[:2]) > .02:
+                    raise RuntimeError("Cube displaced during base retreat")
             (output/"measured_scene.json").write_text(json.dumps(final, indent=2))
             report["routes_after"] = route_summary(final)
             parked = deepcopy(final)
             parked["robot"] = layout["planner_parked_robot"]
             report["hypothetical_routes_if_reparked"] = route_summary(parked)
-            report["success"] = report["placement_success"] and all(
+            report["success"] = report["placement_success"] and (not base_retreat or report["base_retreat"]["passed"]) and all(
                 report["routes_after"][name]["accessible"] for name in ("requested","protected"))
             print("Placement passed:", report["placement_success"], flush=True)
             print("Measured routes:", report["routes_after"], flush=True)
@@ -409,11 +512,12 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
         report["error"] = str(exc)
         raise
     finally:
+        report["final_base_xyz_m"] = transform(agent.base_link.pose)[:3,3].tolist()
         report["final_cube_xyz_m"] = cube_xyz().tolist()
         (output/("relocation_result.json" if placing else "floor_grasp_result.json")).write_text(json.dumps(report, indent=2))
 
 
-def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=False):
+def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=False, base_retreat=False):
     import gymnasium as gym
     import imageio.v2 as imageio
     import numpy as np
@@ -426,14 +530,14 @@ def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=Fal
     colors = dict(bed=[.32,.53,.75,1], wall=[.55,.55,.55,1],
                   cube=[1,.1,.04,1], floor=[.85,.80,.7,1])
 
-    @register_env("WalkingRoomPilot-v1", max_episode_steps=2000)
+    @register_env("WalkingRoomPilot-v1", max_episode_steps=5000)
     class WalkingRoom(BaseEnv):
         SUPPORTED_ROBOTS = ["fetch"]
         SUPPORTED_REWARD_MODES = ["none"]
 
         @property
         def _default_human_render_camera_configs(self):
-            if gif:
+            if gif and not base_retreat:
                 x, y = layout["movable"][0]["center_m"][:2]
                 pose = sapien_utils.look_at([x+.68, y-.95, .85], [x-.15, y-.06, .22])
                 return CameraConfig("room_view", pose, 640, 480, .95, .01, 30)
@@ -455,6 +559,13 @@ def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=Fal
                 builder.initial_pose = sapien.Pose(item["center_m"])
                 self.objects[item["id"]] = (builder.build(name=item["id"]) if item["id"]=="cube"
                                             else builder.build_static(name=item["id"]))
+
+            # Fetch's base moves through planar joints. Apply the wheel-floor
+            # filter used by ManiSkill's standard Fetch scene builders.
+            from mani_skill.agents.robots.fetch import FETCH_WHEELS_COLLISION_BIT
+            self.objects["floor"].set_collision_group_bit(
+                group=2, bit_idx=FETCH_WHEELS_COLLISION_BIT, bit=1
+            )
 
         def _initialize_episode(self, env_idx, options):
             self.agent.reset(self.agent.keyframes["rest"].qpos)
@@ -500,7 +611,7 @@ def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=Fal
                 frames.append(image.convert("P", palette=Image.Palette.ADAPTIVE))
             record("initial")
             try:
-                floor_grasp_trial(env, output, layout, destination_xy, record)
+                floor_grasp_trial(env, output, layout, destination_xy, record, base_retreat)
             finally:
                 record("final frame")
                 path = output / "relocation.gif"
@@ -508,7 +619,7 @@ def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=Fal
                                duration=100, loop=0, optimize=False)
                 print("GIF:", path.resolve(), flush=True)
         elif floor_grasp:
-            floor_grasp_trial(env, output, layout, destination_xy)
+            floor_grasp_trial(env, output, layout, destination_xy, base_retreat=base_retreat)
     finally:
         env.close()
 
@@ -522,7 +633,10 @@ def main():
     parser.add_argument("--execute-plan", type=Path, help="Execute a planner JSON from a nearby, fixed base")
     parser.add_argument("--scene", type=Path, help="Initial room JSON used by the planner")
     parser.add_argument("--gif", action="store_true", help="Record a close-up of the relocation trial")
+    parser.add_argument("--base-retreat", action="store_true", help="Back away after placement until both walking routes clear")
     args = parser.parse_args()
+    if args.base_retreat and not args.execute_plan:
+        parser.error("--base-retreat requires --execute-plan")
     if args.gif and not args.execute_plan:
         parser.error("--gif requires --execute-plan")
     if args.execute_plan:
@@ -541,7 +655,7 @@ def main():
         output.mkdir(parents=True)
         (output/"scene.json").write_text(json.dumps(scene, indent=2))
         print("Relocation output:", output.resolve(), flush=True)
-        render_scene(scene, output, floor_grasp=True, destination_xy=xy, gif=args.gif)
+        render_scene(scene, output, floor_grasp=True, destination_xy=xy, gif=args.gif, base_retreat=args.base_retreat)
         return
     if args.scene:
         parser.error("--scene is used with --execute-plan")
