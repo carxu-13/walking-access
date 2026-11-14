@@ -1,5 +1,7 @@
 """Build the shared walking-room pilot. Run --help for the three reset layouts."""
 import argparse
+from copy import deepcopy
+from datetime import datetime
 from collections import deque
 import json
 import math
@@ -94,7 +96,89 @@ def finger_vertices(urdf, links):
     return vertices
 
 
-def floor_grasp_trial(env, output):
+def read_destination(plan_path, scene):
+    from accessibility import overlapping, object_rect, rect, room_rect
+    from scene_adapter import validate_scene
+    validate_scene(scene)
+    plan = json.loads(plan_path.read_text())
+    actions = plan.get("actions", [])
+    if plan.get("status") != "success" or len(actions) != 1 or actions[0]["object_id"] != "cube":
+        raise ValueError("Expected a successful single-action cube relocation plan")
+    xy = actions[0]["destination_xy_m"]
+    if len(xy) != 2 or not all(math.isfinite(v) for v in xy):
+        raise ValueError("Expected two finite destination coordinates in meters")
+    cube, = scene["movable"]
+    if cube["id"] != "cube":
+        raise ValueError("This pilot supports one movable cube")
+    bounds = rect(xy, cube["size_m"][:2])
+    x0,y0,x1,y1 = room_rect(scene)
+    if (bounds[0] < x0 or bounds[1] < y0 or bounds[2] > x1 or bounds[3] > y1
+        or any(overlapping(bounds, object_rect(o)) for o in scene["fixed"])):
+        raise ValueError("Destination footprint outside the room or overlapping furniture")
+    return xy
+
+
+def route_summary(scene):
+    from accessibility import check_routes
+    return {name: {"accessible": entry["accessible"], "reason": entry["reason"]}
+            for name, entry in check_routes(scene)["routes"].items()}
+
+
+def continuous_waypoint(model, target, seed, torso):
+    """Prefer the previous posture while enforcing the waypoint jump budget."""
+    import numpy as np
+    from scipy.optimize import least_squares
+    from scipy.spatial.transform import Rotation
+
+    def residual(q):
+        actual = model.fk(q, torso)
+        angle = Rotation.from_matrix(target[:3,:3].T @ actual[:3,:3]).as_rotvec()
+        return np.r_[actual[:3,3] - target[:3,3], .3 * angle, .001 * (q-seed)]
+
+    lower = np.maximum(model.lower, seed - .35)
+    upper = np.minimum(model.upper, seed + .35)
+    q = least_squares(residual, np.clip(seed, lower, upper), bounds=(lower, upper),
+                      max_nfev=120).x
+    err = residual(q)
+    distance = float(np.linalg.norm(err[:3]))
+    angle = float(np.linalg.norm(err[3:6]) / .3)
+    return q, distance, angle
+
+
+def placement_path(model, start, end, seed, torso, label, diagnostics):
+    import numpy as np
+    from fetch_executor import translation_waypoints
+
+    path = []
+    def advance(previous, target, depth):
+        nonlocal seed
+        q, distance, angle = continuous_waypoint(model, target, seed, torso)
+        jump = float(np.max(abs(q-seed)))
+        if distance < .001 and angle < .01 and jump <= .35 + 1e-12:
+            diagnostics["max_joint_step_rad"] = max(diagnostics["max_joint_step_rad"], jump)
+            path.append((target, q))
+            seed = q
+            return
+        if depth < 3:
+            mid = previous.copy()
+            mid[:3,3] = (previous[:3,3] + target[:3,3]) / 2
+            advance(previous, mid, depth+1)
+            advance(mid, target, depth+1)
+            return
+        diagnostics["failure"] = dict(phase=label, waypoint_xyz_m=target[:3,3].tolist(),
+            previous_joints_rad=seed.tolist(), position_error_m=distance,
+            rotation_error_rad=angle, joint_step_rad=jump)
+        raise RuntimeError(f"Placement IK failed during {label} at {target[:3,3]}: "
+                           f"{distance*1000:.2f} mm, {angle:.4f} rad")
+
+    previous = start
+    for target in translation_waypoints(start, end):
+        advance(previous, target, 0)
+        previous = target
+    return path
+
+
+def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None):
     import numpy as np
     from scipy.spatial.transform import Rotation
     from fetch_executor import ARM_NAMES, ArmModel, array, transform
@@ -116,6 +200,11 @@ def floor_grasp_trial(env, output):
     base = transform(agent.base_link.pose)
     report = {"success": False, "stage": "setup", "steps": 0,
               "base_xyz_m": base[:3, 3].tolist(), "required_rise_m": .08}
+    placing = destination_xy is not None
+    if placing:
+        report.update(placement_success=False, destination_xy_m=destination_xy,
+                      motion_check="waypoint IK and runtime grasp/floor guards",
+                      routes_before_at_working_base=route_summary(layout))
     grip = 1.
     model = ArmModel(agent.urdf_arm_ik_path)
 
@@ -134,6 +223,8 @@ def floor_grasp_trial(env, output):
         action[..., 8:11] = np.clip((body_goal - joints()[body]) / .1, -.1, .1)
         _, _, _, truncated, _ = env.step(action)
         report["steps"] += 1
+        if record and report["steps"] % 6 == 0:
+            record(report["stage"])
         if array(truncated).any():
             raise RuntimeError("Episode time limit reached")
         now = transform(agent.base_link.pose)
@@ -153,14 +244,21 @@ def floor_grasp_trial(env, output):
         if max(forces.values()) > 1.0:
             name = max(forces, key=forces.get)
             raise RuntimeError(f"{name} floor contact {forces[name]:.2f} N; see last_sample in report")
-        if report["stage"] in ("descend","close","lift") and min(heights.values()) < .002:
+        if report["stage"] in ("descend","close","lift","lower","release","retreat") and min(heights.values()) < .002:
             raise RuntimeError("Finger mesh came within 2 mm of floor; see last_sample in report")
 
-    def reach(pose, restarts=False):
+        if report["stage"] in ("transport", "lower"):
+            if not bool(array(agent.is_grasping(cube)).all()):
+                raise RuntimeError("Lost grasp during " + report["stage"])
+            tcp = transform(agent.tcp.pose)
+            if np.linalg.norm(cube_xyz() - (tcp[:3,3] + tcp[:3,:3] @ offset)) > .02:
+                raise RuntimeError("Cube slipped more than 2 cm")
+
+    def reach(pose, restarts=False, command=None):
         nonlocal target_z
         target_z = float(pose[2,3])
         start = joints()[arm].copy()
-        q = model.solve(pose, start, transform(agent.torso_lift_link.pose), restarts)
+        q = model.solve(pose, start, transform(agent.torso_lift_link.pose), restarts) if command is None else command
         count = max(8, math.ceil(1.5 * max(abs(q-start))/.02))
         for t in np.linspace(0, 1, count+1)[1:]:
             step(start + t*t*(3-2*t)*(q-start))
@@ -170,7 +268,7 @@ def floor_grasp_trial(env, output):
             actual = transform(agent.tcp.pose)
             distance = np.linalg.norm(actual[:3, 3]-pose[:3, 3])
             angle = Rotation.from_matrix(actual[:3,:3].T @ pose[:3,:3]).magnitude()
-            tolerance = .003 if report["stage"] == "descend" else .008
+            tolerance = .003 if report["stage"] in ("descend", "lower") else .008
             stable = stable+1 if distance <= tolerance and angle <= .05 else 0
             if stable >= 5:
                 return
@@ -232,17 +330,90 @@ def floor_grasp_trial(env, output):
         report["cube_rise_m"] = float(cube_xyz()[2]-origin[2])
         if not all(samples[-10:]):
             raise RuntimeError("Could not verify sustained 8 cm cube lift")
-        report["success"] = True
+        report["success"] = not placing
         print(f"PASS: held cube {report['cube_rise_m']*100:.1f} cm above start")
+        if placing:
+            from fetch_executor import placement_check
+            stage("preflight placement IK")
+            tcp = transform(agent.tcp.pose)
+            offset = tcp[:3,:3].T @ (cube_xyz() - tcp[:3,3])
+            destination = np.array([*destination_xy, origin[2]])
+            carry = tcp.copy()
+            carry[:2,3] += destination[:2] - cube_xyz()[:2]
+            release = carry.copy()
+            release[:3,3] = destination + [0,0,.003] - tcp[:3,:3] @ offset
+            retreat = release.copy()
+            retreat[2,3] += .12
+            paths = []
+            seed = joints()[arm].copy()
+            torso_pose = transform(agent.torso_lift_link.pose)
+            diagnostics = {"max_joint_step_rad": 0.}
+            report["placement_ik"] = diagnostics
+            for label, start, end in (("transport", tcp, carry), ("lower", carry, release),
+                                      ("retreat", release, retreat)):
+                path = placement_path(model, start, end, seed, torso_pose, label, diagnostics)
+                paths.append(path)
+                seed = path[-1][1]
+            for label, path in zip(("transport", "lower"), paths[:2]):
+                stage(label)
+                for pose, q in path:
+                    reach(pose, command=q)
+            stage("release")
+            grip = 1.
+            hold = joints()[arm].copy()
+            for _ in range(30):
+                step(hold)
+            finger_ids = [names.index(n) for n in agent.gripper_joint_names]
+            if bool(array(agent.is_grasping(cube)).any()) or min(joints()[finger_ids]) < .035:
+                raise RuntimeError("Release failed before retreat")
+            stage("retreat")
+            for pose, q in paths[2]:
+                reach(pose, command=q)
+            stage("verify placement")
+            hold = joints()[arm].copy()
+            samples = []
+            for _ in range(60):
+                step(hold)
+                samples.append(placement_check(cube_xyz(), destination,
+                    array(cube.get_linear_velocity()).reshape(3),
+                    array(cube.get_angular_velocity()).reshape(3),
+                    bool(array(agent.is_grasping(cube)).any()),
+                    transform(agent.tcp.pose)[:3,3], min(joints()[finger_ids]) >= .035))
+            report["placement_samples"] = samples[-10:]
+            report["placement_success"] = all(v["passed"] for v in samples[-10:])
+            # The checker accepts axis-aligned boxes. Project the measured
+            # cube and rotated base box onto world axes before rasterizing.
+            final = deepcopy(layout)
+            obj = final["movable"][0]
+            cube_pose = transform(cube.pose)
+            obj["center_m"] = cube_xyz().tolist()
+            obj["size_m"] = (abs(cube_pose[:3,:3]) @ obj["size_m"]).tolist()
+            base_pose = transform(agent.base_link.pose)
+            robot = final["robot"]
+            robot["root_xyz_m"] = base_pose[:3,3].tolist()
+            yaw = math.atan2(base_pose[1,0], base_pose[0,0])
+            c, s = abs(math.cos(yaw)), abs(math.sin(yaw))
+            w,h = robot["footprint_size_m"]
+            robot.update(yaw_rad=0, measured_yaw_rad=yaw,
+                         footprint_size_m=[c*w+s*h,s*w+c*h])
+            (output/"measured_scene.json").write_text(json.dumps(final, indent=2))
+            report["routes_after"] = route_summary(final)
+            parked = deepcopy(final)
+            parked["robot"] = layout["planner_parked_robot"]
+            report["hypothetical_routes_if_reparked"] = route_summary(parked)
+            report["success"] = report["placement_success"] and all(
+                report["routes_after"][name]["accessible"] for name in ("requested","protected"))
+            print("Placement passed:", report["placement_success"], flush=True)
+            print("Measured routes:", report["routes_after"], flush=True)
     except Exception as exc:
         report["error"] = str(exc)
         raise
     finally:
         report["final_cube_xyz_m"] = cube_xyz().tolist()
-        (output/"floor_grasp_result.json").write_text(json.dumps(report, indent=2))
+        (output/("relocation_result.json" if placing else "floor_grasp_result.json")).write_text(json.dumps(report, indent=2))
 
 
-def render_scene(layout, output, floor_grasp=False):
+def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=False):
     import gymnasium as gym
     import imageio.v2 as imageio
     import numpy as np
@@ -262,6 +433,10 @@ def render_scene(layout, output, floor_grasp=False):
 
         @property
         def _default_human_render_camera_configs(self):
+            if gif:
+                x, y = layout["movable"][0]["center_m"][:2]
+                pose = sapien_utils.look_at([x+.68, y-.95, .85], [x-.15, y-.06, .22])
+                return CameraConfig("room_view", pose, 640, 480, .95, .01, 30)
             pose = sapien_utils.look_at([1.9,1.0,6.4],[2,2,0])
             return CameraConfig("room_view", pose, 800, 800, .85, .01, 30)
 
@@ -311,8 +486,29 @@ def render_scene(layout, output, floor_grasp=False):
         if frame.ndim == 4:
             frame = frame[0]
         imageio.imwrite(output/"room.png", frame)
-        if floor_grasp:
-            floor_grasp_trial(env, output)
+        if gif:
+            from PIL import Image, ImageDraw
+            frames = []
+            def record(stage):
+                pixels = env.render()
+                if hasattr(pixels, "detach"):
+                    pixels = pixels.detach().cpu().numpy()
+                image = Image.fromarray(np.asarray(pixels).reshape(frame.shape)).convert("RGB")
+                draw = ImageDraw.Draw(image)
+                draw.rectangle((0, 0, 245, 24), fill="black")
+                draw.text((7, 5), stage, fill="white")
+                frames.append(image.convert("P", palette=Image.Palette.ADAPTIVE))
+            record("initial")
+            try:
+                floor_grasp_trial(env, output, layout, destination_xy, record)
+            finally:
+                record("final frame")
+                path = output / "relocation.gif"
+                frames[0].save(path, save_all=True, append_images=frames[1:],
+                               duration=100, loop=0, optimize=False)
+                print("GIF:", path.resolve(), flush=True)
+        elif floor_grasp:
+            floor_grasp_trial(env, output, layout, destination_xy)
     finally:
         env.close()
 
@@ -323,7 +519,32 @@ def main():
     parser.add_argument("--render", action="store_true", help="Build and render the ManiSkill scene on HPC.")
     parser.add_argument("--floor-grasp", action="store_true", help="Run the nearby-base floor pickup in the initial room.")
     parser.add_argument("--output-root", type=Path, default=Path("outputs/walking_room"))
+    parser.add_argument("--execute-plan", type=Path, help="Execute a planner JSON from a nearby, fixed base")
+    parser.add_argument("--scene", type=Path, help="Initial room JSON used by the planner")
+    parser.add_argument("--gif", action="store_true", help="Record a close-up of the relocation trial")
     args = parser.parse_args()
+    if args.gif and not args.execute_plan:
+        parser.error("--gif requires --execute-plan")
+    if args.execute_plan:
+        if args.floor_grasp or args.layout != "initial":
+            parser.error("--execute-plan runs its own pickup in the initial layout")
+        source = args.scene or args.output_root / "initial" / "scene.json"
+        scene = json.loads(source.read_text())
+        xy = read_destination(args.execute_plan, scene)
+        x, y = scene["movable"][0]["center_m"][:2]
+        scene["planner_parked_robot"] = deepcopy(scene["robot"])
+        # Treat the stance as an experimental reset. No navigation is simulated.
+        scene["robot"]["root_xyz_m"] = [(x+xy[0])/2-.50, (y+xy[1])/2, 0.]
+        scene["robot"]["yaw_rad"] = 0.
+        scene["layout"] = "floor-relocation"
+        output = args.output_root / "floor-relocation" / datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        output.mkdir(parents=True)
+        (output/"scene.json").write_text(json.dumps(scene, indent=2))
+        print("Relocation output:", output.resolve(), flush=True)
+        render_scene(scene, output, floor_grasp=True, destination_xy=xy, gif=args.gif)
+        return
+    if args.scene:
+        parser.error("--scene is used with --execute-plan")
     scene = make_layout(args.layout)
     if args.floor_grasp:
         if args.layout != "initial":
