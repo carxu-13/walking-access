@@ -209,6 +209,99 @@ def choose_retreat(scene, base_pose, link_boxes):
     raise RuntimeError("No route-clearing position found along a straight backward retreat")
 
 
+def configure_working_stance(scene, destination_xy, check_retreat=False):
+    """Fit the nearby reset stance inside the room and check base geometry."""
+    import numpy as np
+    from accessibility import overlapping, object_rect, robot_rect
+    x, y = scene["movable"][0]["center_m"][:2]
+    proposed = np.array([(x+destination_xy[0])/2-.50, (y+destination_xy[1])/2])
+    half = np.array(scene["robot"]["footprint_size_m"])/2
+    # 2 cm matches the retreat search inflation; 1.5 cm allows tracking error.
+    margin = .035
+    lower = np.array(scene["bounds_xy_m"][0]) + half + margin
+    upper = np.array(scene["bounds_xy_m"][1]) - half - margin
+    if np.any(lower > upper):
+        raise ValueError("Room is too small for the declared Fetch footprint")
+    center = np.clip(proposed, lower, upper)
+    offsets = [(dx, dy) for dx in (0., -.05, .05, -.10, .10, -.15, .15)
+               for dy in np.arange(-.35, .351, .025)]
+    offsets.sort(key=lambda d: (round(d[0]**2+d[1]**2, 10), abs(d[0]), d[1]))
+    rejected = []
+    for dx, dy in offsets:
+        stance = center + [dx, dy]
+        if np.any(stance < lower-1e-9) or np.any(stance > upper+1e-9):
+            continue
+        candidate = deepcopy(scene)
+        candidate["robot"]["root_xyz_m"] = [*stance.tolist(), 0.]
+        candidate["robot"]["yaw_rad"] = 0.
+        bounds = robot_rect(candidate)
+        padded = (bounds[0]-margin, bounds[1]-margin,
+                  bounds[2]+margin, bounds[3]+margin)
+        if any(overlapping(padded, object_rect(obj))
+               for obj in candidate["fixed"] + candidate["movable"]):
+            rejected.append("footprint_overlap")
+            continue
+        diagnostic = dict(proposed_xy_m=proposed.tolist(), selected_xy_m=stance.tolist(),
+                          boundary_margin_m=margin, scope="base footprint geometry",
+                          rejected_stances=len(rejected))
+        if check_retreat:
+            after = deepcopy(candidate)
+            after["movable"][0]["center_m"][:2] = list(destination_xy)
+            pose = np.eye(4)
+            pose[:2,3] = stance
+            for obj in after["fixed"] + after["movable"]:
+                obj["center_m"][2] = .5
+                obj["size_m"][2] = 1.
+            box = (np.r_[stance-half, 0.], np.r_[stance+half, 1.])
+            try:
+                goal = choose_retreat(after, pose, [box])
+            except RuntimeError as exc:
+                rejected.append(str(exc))
+                continue
+            diagnostic["predicted_retreat_xy_m"] = goal.tolist()
+        scene["robot"] = candidate["robot"]
+        scene["working_stance_preflight"] = diagnostic
+        return diagnostic
+    raise ValueError("No nearby stance passed footprint and retreat checks; "
+                     f"tested {len(rejected)} valid-boundary candidates")
+
+
+def hold_manipulation_base(agent):
+    """Force-limited simulated planar position hold; NOT a real-wheel brake model.
+
+    The stock base controller only writes velocity targets. Its zero command
+    damps motion but does not restore position after arm reaction forces.
+    Restore controller.set_drive_property() before commanding base travel.
+    """
+    import numpy as np
+
+    controller = agent.controller.controllers["base"]
+    expected = ["root_x_axis_joint", "root_y_axis_joint", "root_z_rotation_joint"]
+    if [j.name for j in controller.joints] != expected:
+        raise RuntimeError("Unexpected base joints for manipulation position hold")
+    names = [j.name for j in agent.robot.get_active_joints()]
+    qpos = agent.robot.get_qpos()
+    limits = np.broadcast_to(controller.config.force_limit, 3)
+    stiffness, damping = 1e5, 5e3
+    try:
+        for i, joint in enumerate(controller.joints):
+            # Joint coordinates differ from the base's world pose.
+            joint.set_drive_target(qpos[..., names.index(joint.name)])
+            mode = controller.config.drive_mode
+            if not isinstance(mode, str):
+                mode = mode[i]
+            joint.set_drive_properties(stiffness, damping,
+                                       force_limit=float(limits[i]), mode=mode)
+    except Exception:
+        controller.set_drive_property()
+        raise
+    return dict(model="force-limited simulated planar position hold",
+                stiffness=stiffness, damping=damping,
+                force_limits=limits.astype(float).tolist(),
+                active=True, released_for_retreat=False,
+                max_xy_drift_m=0., max_yaw_drift_rad=0.)
+
+
 def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None, base_retreat=False):
     import numpy as np
     from scipy.spatial.transform import Rotation
@@ -234,6 +327,7 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
     placing = destination_xy is not None
     if placing:
         report.update(placement_success=False, destination_xy_m=destination_xy,
+                      working_stance_preflight=layout.get("working_stance_preflight"),
                       motion_check="waypoint IK and runtime grasp/floor guards",
                       routes_before_at_working_base=route_summary(layout))
     grip = 1.
@@ -248,6 +342,8 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
     report["tip_extension_m"] = tip_extension
 
     def step(q, base_speed=0.):
+        if report.get("base_hold", {}).get("active") and base_speed != 0.:
+            raise RuntimeError("Release manipulation base hold before driving")
         action = np.zeros(env.action_space.shape, dtype=np.float32)
         action[..., :7] = q
         action[..., 7] = grip
@@ -260,6 +356,13 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
         if array(truncated).any():
             raise RuntimeError("Episode time limit reached")
         now = transform(agent.base_link.pose)
+        if report.get("base_hold", {}).get("active"):
+            hold_info = report["base_hold"]
+            hold_info["max_xy_drift_m"] = max(hold_info["max_xy_drift_m"],
+                float(np.linalg.norm(now[:2,3]-base[:2,3])))
+            delta_yaw = math.atan2(now[1,0], now[0,0])-math.atan2(base[1,0], base[0,0])
+            hold_info["max_yaw_drift_rad"] = max(hold_info["max_yaw_drift_rad"],
+                abs(math.atan2(math.sin(delta_yaw), math.cos(delta_yaw))))
         if report["stage"] != "base retreat" and np.linalg.norm(now[:2, 3] - base[:2, 3]) > .01:
             raise RuntimeError("Base moved more than 1 cm")
         heights = {}
@@ -294,17 +397,54 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
         count = max(8, math.ceil(1.5 * max(abs(q-start))/.02))
         for t in np.linspace(0, 1, count+1)[1:]:
             step(start + t*t*(3-2*t)*(q-start))
-        stable = 0
-        for _ in range(80):
-            step(q)
-            actual = transform(agent.tcp.pose)
-            distance = np.linalg.norm(actual[:3, 3]-pose[:3, 3])
-            angle = Rotation.from_matrix(actual[:3,:3].T @ pose[:3,:3]).magnitude()
-            tolerance = .003 if report["stage"] in ("descend", "lower") else .008
-            stable = stable+1 if distance <= tolerance and angle <= .05 else 0
-            if stable >= 5:
-                return
-        raise RuntimeError(f"TCP tracking error {distance*1000:.1f} mm, {angle:.3f} rad")
+        tolerance = .003 if report["stage"] in ("descend", "lower") else .008
+        for attempt in range(3):
+            stable = 0
+            for _ in range(80):
+                step(q)
+                actual = transform(agent.tcp.pose)
+                distance = np.linalg.norm(actual[:3, 3]-pose[:3, 3])
+                angle = Rotation.from_matrix(actual[:3,:3].T @ pose[:3,:3]).magnitude()
+                stable = stable+1 if distance <= tolerance and angle <= .05 else 0
+                if stable >= 5:
+                    return
+            torso_now = transform(agent.torso_lift_link.pose)
+            current = joints()[arm].copy()
+            contacts = {}
+            for link in agent.robot.get_links():
+                for obj in task.objects:
+                    if obj in ("floor", "cube"):
+                        continue
+                    force = float(np.linalg.norm(array(
+                        task.scene.get_pairwise_contact_forces(link, task.objects[obj]))))
+                    if force > 1.:
+                        contacts[f"{link.name}/{obj}"] = force
+            diagnostic = dict(stage=report["stage"], attempt=attempt,
+                target_xyz_m=pose[:3,3].tolist(), actual_xyz_m=actual[:3,3].tolist(),
+                position_error_m=float(distance), orientation_error_rad=float(angle),
+                max_joint_error_rad=float(np.max(abs(current-q))),
+                model_actual_error_m=float(np.linalg.norm(
+                    model.fk(current, torso_now)[:3,3]-actual[:3,3])),
+                commanded_fk_error_m=float(np.linalg.norm(
+                    model.fk(q, torso_now)[:3,3]-pose[:3,3])),
+                torso_xyz_m=torso_now[:3,3].tolist(), furniture_contacts_n=contacts)
+            report.setdefault("tracking_recovery", []).append(diagnostic)
+            if contacts:
+                raise RuntimeError("Tracking stalled with furniture contact; see tracking_recovery")
+            if command is None or attempt == 2:
+                break
+            corrected, ik_distance, ik_angle = continuous_waypoint(model, pose, current, torso_now)
+            correction = float(np.max(abs(corrected-current)))
+            diagnostic.update(correction_rad=correction, corrected_ik_error_m=ik_distance)
+            if ik_distance >= .001 or ik_angle >= .01 or correction > .05:
+                raise RuntimeError("Tracking correction exceeded bounds; see tracking_recovery")
+            print(f"Refreshing waypoint IK from measured torso pose: {distance*1000:.1f} mm error",
+                  flush=True)
+            for fraction in np.linspace(0., 1., 9)[1:]:
+                step(current + fraction*(corrected-current))
+            q = corrected
+        raise RuntimeError(f"TCP tracking error {distance*1000:.1f} mm, {angle:.3f} rad; "
+                           "see tracking_recovery in relocation_result.json")
 
     def stage(name):
         report["stage"] = name
@@ -316,6 +456,8 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
             env.action_space.shape[-1] != 13 or controllers["arm"].config.normalize_action or
             controllers["arm"].config.use_delta or [j.name for j in controllers["arm"].joints] != ARM_NAMES):
             raise RuntimeError("Expected Fetch pd_joint_pos controller")
+        report["base_hold"] = hold_manipulation_base(agent)
+        print("Base position hold enabled for manipulation (simulation PD drives)", flush=True)
         stage("lower torso with gripper open")
         for height in np.linspace(initial[torso], .005, 100):
             body_goal[torso_slot] = height
@@ -450,6 +592,9 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
                 length = float(np.linalg.norm(target_xy-start_xy))
                 previous_progress = 0.
                 hold = joints()[arm].copy()
+                controllers["base"].set_drive_property()
+                report["base_hold"].update(active=False, released_for_retreat=True)
+                print("Base position hold released; restoring velocity control for retreat", flush=True)
                 try:
                     for index in range(1600):
                         actual = transform(agent.base_link.pose)
@@ -514,6 +659,12 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
     finally:
         report["final_base_xyz_m"] = transform(agent.base_link.pose)[:3,3].tolist()
         report["final_cube_xyz_m"] = cube_xyz().tolist()
+        if report.get("base_hold", {}).get("active"):
+            try:
+                agent.controller.controllers["base"].set_drive_property()
+                report["base_hold"]["active"] = False
+            except Exception as exc:
+                report["base_hold"]["cleanup_error"] = str(exc)
         (output/("relocation_result.json" if placing else "floor_grasp_result.json")).write_text(json.dumps(report, indent=2))
 
 
@@ -648,8 +799,8 @@ def main():
         x, y = scene["movable"][0]["center_m"][:2]
         scene["planner_parked_robot"] = deepcopy(scene["robot"])
         # Treat the stance as an experimental reset. No navigation is simulated.
-        scene["robot"]["root_xyz_m"] = [(x+xy[0])/2-.50, (y+xy[1])/2, 0.]
-        scene["robot"]["yaw_rad"] = 0.
+        preflight = configure_working_stance(scene, xy, args.base_retreat)
+        print("Working stance preflight:", preflight, flush=True)
         scene["layout"] = "floor-relocation"
         output = args.output_root / "floor-relocation" / datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         output.mkdir(parents=True)
