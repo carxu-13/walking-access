@@ -67,7 +67,182 @@ def route_exists(scene, route):
     return False
 
 
-def render_scene(layout, output):
+def finger_vertices(urdf, links):
+    """Fetch collision-mesh vertices in each finger link's local frame."""
+    import xml.etree.ElementTree as ET
+    import numpy as np
+    import trimesh
+    from scipy.spatial.transform import Rotation
+
+    source = Path(urdf).resolve()
+    root = ET.parse(source).getroot()
+    vertices = {}
+    for link in links:
+        parts = []
+        for collision in root.findall(f"./link[@name='{link.name}']/collision"):
+            mesh = collision.find("geometry/mesh")
+            path = source.parent / mesh.get("filename").removeprefix("package://")
+            points = np.asarray(trimesh.load(str(path), force="mesh").vertices)
+            points = points * np.fromstring(mesh.get("scale", "1 1 1"), sep=" ")
+            origin = collision.find("origin")
+            if origin is not None:
+                rpy = np.fromstring(origin.get("rpy", "0 0 0"), sep=" ")
+                xyz = np.fromstring(origin.get("xyz", "0 0 0"), sep=" ")
+                points = Rotation.from_euler("xyz", rpy).apply(points) + xyz
+            parts.append(points)
+        vertices[link.name] = np.vstack(parts)
+    return vertices
+
+
+def floor_grasp_trial(env, output):
+    import numpy as np
+    from scipy.spatial.transform import Rotation
+    from fetch_executor import ARM_NAMES, ArmModel, array, transform
+
+    task = env.unwrapped
+    agent, cube = task.agent, task.objects["cube"]
+    names = [joint.name for joint in agent.robot.get_active_joints()]
+    arm = [names.index(n) for n in ARM_NAMES]
+    body = [names.index(n) for n in agent.body_joint_names]
+    torso = names.index("torso_lift_joint")
+    def joints():
+        return array(agent.robot.get_qpos()).reshape(-1)
+    def cube_xyz():
+        return array(cube.pose.p).reshape(3).copy()
+
+    initial = joints().copy()
+    body_goal = initial[body].copy()
+    torso_slot = body.index(torso)
+    base = transform(agent.base_link.pose)
+    report = {"success": False, "stage": "setup", "steps": 0,
+              "base_xyz_m": base[:3, 3].tolist(), "required_rise_m": .08}
+    grip = 1.
+    model = ArmModel(agent.urdf_arm_ik_path)
+
+    fingers = (agent.finger1_link, agent.finger2_link)
+    geometry = finger_vertices(agent.urdf_path, fingers)
+    # With the commanded top-down rotation, local +X points down.
+    tip_extension = max(float(v[:, 0].max()) for v in geometry.values())
+    tip_clearance = .012  # Above the room floor surface (world z = 0).
+    target_z = None
+    report["tip_extension_m"] = tip_extension
+
+    def step(q):
+        action = np.zeros(env.action_space.shape, dtype=np.float32)
+        action[..., :7] = q
+        action[..., 7] = grip
+        action[..., 8:11] = np.clip((body_goal - joints()[body]) / .1, -.1, .1)
+        _, _, _, truncated, _ = env.step(action)
+        report["steps"] += 1
+        if array(truncated).any():
+            raise RuntimeError("Episode time limit reached")
+        now = transform(agent.base_link.pose)
+        if np.linalg.norm(now[:2, 3] - base[:2, 3]) > .01:
+            raise RuntimeError("Base moved more than 1 cm")
+        heights = {}
+        for finger in fingers:
+            matrix = transform(finger.pose)
+            heights[finger.name] = float((geometry[finger.name] @ matrix[2,:3]).min() + matrix[2,3])
+        forces = {}
+        for link in (agent.tcp, *fingers):
+            f = task.scene.get_pairwise_contact_forces(link, task.objects["floor"])
+            forces[link.name] = float(np.linalg.norm(array(f)))
+        report["last_sample"] = dict(step=report["steps"], stage=report["stage"],
+            target_tcp_z_m=target_z, actual_tcp_z_m=float(transform(agent.tcp.pose)[2,3]),
+            finger_mesh_min_z_m=heights, floor_contact_force_n=forces)
+        if max(forces.values()) > 1.0:
+            name = max(forces, key=forces.get)
+            raise RuntimeError(f"{name} floor contact {forces[name]:.2f} N; see last_sample in report")
+        if report["stage"] in ("descend","close","lift") and min(heights.values()) < .002:
+            raise RuntimeError("Finger mesh came within 2 mm of floor; see last_sample in report")
+
+    def reach(pose, restarts=False):
+        nonlocal target_z
+        target_z = float(pose[2,3])
+        start = joints()[arm].copy()
+        q = model.solve(pose, start, transform(agent.torso_lift_link.pose), restarts)
+        count = max(8, math.ceil(1.5 * max(abs(q-start))/.02))
+        for t in np.linspace(0, 1, count+1)[1:]:
+            step(start + t*t*(3-2*t)*(q-start))
+        stable = 0
+        for _ in range(80):
+            step(q)
+            actual = transform(agent.tcp.pose)
+            distance = np.linalg.norm(actual[:3, 3]-pose[:3, 3])
+            angle = Rotation.from_matrix(actual[:3,:3].T @ pose[:3,:3]).magnitude()
+            tolerance = .003 if report["stage"] == "descend" else .008
+            stable = stable+1 if distance <= tolerance and angle <= .05 else 0
+            if stable >= 5:
+                return
+        raise RuntimeError(f"TCP tracking error {distance*1000:.1f} mm, {angle:.3f} rad")
+
+    def stage(name):
+        report["stage"] = name
+        print("Floor pilot:", name, flush=True)
+
+    try:
+        controllers = agent.controller.controllers
+        if (list(controllers) != ["arm","gripper","body","base"] or
+            env.action_space.shape[-1] != 13 or controllers["arm"].config.normalize_action or
+            controllers["arm"].config.use_delta or [j.name for j in controllers["arm"].joints] != ARM_NAMES):
+            raise RuntimeError("Expected Fetch pd_joint_pos controller")
+        stage("lower torso with gripper open")
+        for height in np.linspace(initial[torso], .005, 100):
+            body_goal[torso_slot] = height
+            step(initial[arm])
+        for _ in range(50):
+            step(initial[arm])
+        report["torso_joint_m"] = float(joints()[torso])
+        if abs(joints()[torso]-.005) > .01:
+            raise RuntimeError("Torso did not reach low position")
+        origin = cube_xyz()
+        report["initial_cube_xyz_m"] = origin.tolist()
+        target = np.eye(4)
+        target[:3,:3] = Rotation.from_euler("y", math.pi/2).as_matrix()
+        target[:3,3] = origin + [0,0,.16]
+        stage("reach above cube")
+        reach(target, True)
+        stage("descend")
+        grasp_z = tip_extension + tip_clearance
+        report["grasp_tcp_z_m"] = grasp_z
+        print(f"Grasp TCP z={grasp_z:.3f} m, nominal finger clearance={tip_clearance:.3f} m")
+        start_z = float(target[2,3])
+        count = max(1, math.ceil((start_z-grasp_z)/.005))
+        for z in np.linspace(start_z, grasp_z, count+1)[1:]:
+            target[2,3] = z
+            reach(target)
+        stage("close")
+        grip = -1.
+        hold = joints()[arm].copy()
+        for _ in range(30):
+            step(hold)
+        if not bool(array(agent.is_grasping(cube)).all()):
+            raise RuntimeError("Could not verify two-finger grasp")
+        stage("lift")
+        start_z = float(transform(agent.tcp.pose)[2,3])
+        for rise in np.linspace(.0,.12,13)[1:]:
+            target[2,3] = start_z + rise
+            reach(target)
+        stage("verify hold")
+        hold = joints()[arm].copy()
+        samples = []
+        for _ in range(20):
+            step(hold)
+            samples.append(bool(array(agent.is_grasping(cube)).all()) and cube_xyz()[2]-origin[2] >= .08)
+        report["cube_rise_m"] = float(cube_xyz()[2]-origin[2])
+        if not all(samples[-10:]):
+            raise RuntimeError("Could not verify sustained 8 cm cube lift")
+        report["success"] = True
+        print(f"PASS: held cube {report['cube_rise_m']*100:.1f} cm above start")
+    except Exception as exc:
+        report["error"] = str(exc)
+        raise
+    finally:
+        report["final_cube_xyz_m"] = cube_xyz().tolist()
+        (output/"floor_grasp_result.json").write_text(json.dumps(report, indent=2))
+
+
+def render_scene(layout, output, floor_grasp=False):
     import gymnasium as gym
     import imageio.v2 as imageio
     import numpy as np
@@ -136,6 +311,8 @@ def render_scene(layout, output):
         if frame.ndim == 4:
             frame = frame[0]
         imageio.imwrite(output/"room.png", frame)
+        if floor_grasp:
+            floor_grasp_trial(env, output)
     finally:
         env.close()
 
@@ -144,9 +321,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--layout", choices=["initial","side-storage","north-lane"], default="initial")
     parser.add_argument("--render", action="store_true", help="Build and render the ManiSkill scene on HPC.")
+    parser.add_argument("--floor-grasp", action="store_true", help="Run the nearby-base floor pickup in the initial room.")
     parser.add_argument("--output-root", type=Path, default=Path("outputs/walking_room"))
     args = parser.parse_args()
     scene = make_layout(args.layout)
+    if args.floor_grasp:
+        if args.layout != "initial":
+            parser.error("--floor-grasp uses the initial cube position")
+        source = args.output_root / "initial" / "scene.json"
+        if source.is_file():
+            scene = json.loads(source.read_text())
+        cube = next(o for o in scene["movable"] if o["id"] == "cube")
+        x, y, _ = cube["center_m"]
+        scene["robot"]["root_xyz_m"] = [x-.50, y, 0.]
+        scene["robot"]["yaw_rad"] = 0.
+        scene["layout"] = "floor-grasp"
+        output = args.output_root / "floor-grasp"
+        output.mkdir(parents=True, exist_ok=True)
+        (output/"scene.json").write_text(json.dumps(scene, indent=2))
+        print("Floor pilot output:", output.resolve(), flush=True)
+        render_scene(scene, output, floor_grasp=True)
+        return
     checks = {k: route_exists(scene,r) for k,r in scene["routes"].items()}
     expected = {"initial":(False,True), "side-storage":(True,True),"north-lane":(True,False)}
     if tuple(checks[k] for k in ("requested","protected")) != expected[args.layout]:
