@@ -42,16 +42,86 @@ def save_summary(root, rows):
         writer.writerows(rows)
 
 
+class ExecutionInfrastructureError(RuntimeError):
+    """An unclassified crash/timeout must not count as geometric infeasibility."""
+
+
+def run_candidate(scene, action, folder, timeout, gif=False):
+    """One fresh process per candidate; never continue from a failed rollout."""
+    folder.mkdir(parents=True, exist_ok=False)
+    scene_path, plan_path = folder/'scene.json', folder/'plan.json'
+    scene_path.write_text(json.dumps(scene, indent=2))
+    plan_path.write_text(json.dumps({'status': 'success', 'actions': [action]}, indent=2))
+    command = [sys.executable, str(Path(__file__).with_name('room_env.py').resolve()),
+               '--scene', str(scene_path.resolve()), '--execute-plan', str(plan_path.resolve()),
+               '--base-retreat', '--output-root', str((folder/'execution').resolve())]
+    if gif:
+        command.append('--gif')
+    record = dict(action=action, feasible=False, execution_status='failed',
+                  reason='', result_file='', log_file=str((folder/'execution.log').resolve()))
+    with (folder/'execution.log').open('w') as log:
+        try:
+            completed = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT,
+                                       timeout=timeout, check=False)
+            record['returncode'] = completed.returncode
+            if completed.returncode < 0:
+                record.update(reason=f'Executor terminated by signal {-completed.returncode}',
+                              infrastructure_error=True)
+        except subprocess.TimeoutExpired:
+            record.update(execution_status='timeout', reason='Execution timed out', infrastructure_error=True)
+    paths = list((folder/'execution').glob('floor-relocation/*/relocation_result.json'))
+    result = {}
+    if paths:
+        path = max(paths, key=lambda p: p.stat().st_mtime_ns)
+        record['result_file'] = str(path.resolve())
+        try:
+            result = json.loads(path.read_text())
+            if not isinstance(result, dict):
+                raise ValueError('Result JSON must be an object')
+        except (ValueError, OSError) as exc:
+            record.update(reason=f'Unreadable execution result: {exc}', infrastructure_error=True)
+    elif not record.get('infrastructure_error'):
+        lines = (folder/'execution.log').read_text(errors='replace').splitlines()
+        detail = next((x.strip() for x in reversed(lines) if x.strip()), 'Empty execution log')
+        # Existing executor raises these before it writes its report.
+        known_preflight = ('No nearby stance passed footprint and retreat checks',
+                           'Working stance overlaps an object under the base footprint model')
+        record.update(reason=detail, infrastructure_error=not any(x in detail for x in known_preflight))
+    observed = result.get('routes_after', {})
+    record.update(placement_success=result.get('placement_success', False),
+                  retreat_success=result.get('base_retreat', {}).get('passed', False),
+                  requested_after=observed.get('requested', {}).get('accessible', ''),
+                  protected_after=observed.get('protected', {}).get('accessible', ''))
+    record['feasible'] = bool(
+        not record.get('infrastructure_error') and record.get('returncode') == 0
+        and result.get('success') is True and record['placement_success'] is True
+        and record['retreat_success'] is True and record['requested_after'] is True
+        and record['protected_after'] is True)
+    if record['feasible']:
+        record.update(execution_status='completed', reason='Verified placement, retreat, and measured routes')
+    elif not record['reason']:
+        record['reason'] = result.get('error') or 'Execution did not satisfy all success checks'
+    (folder/'attempt.json').write_text(json.dumps(record, indent=2))
+    return record
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--execute', action='store_true', help='Run Fetch for each selected move')
-    parser.add_argument('--case', help='Run one named development case')
+    parser.add_argument('--execute', action='store_true')
+    parser.add_argument('--retry-candidates', action='store_true',
+                        help='Test ranked candidates from fresh simulation resets')
+    parser.add_argument('--max-attempts', type=int, default=5,
+                        help='Maximum candidate rollouts per case in retry mode (default: 5)')
+    parser.add_argument('--case')
     parser.add_argument('--gif', action='store_true')
-    parser.add_argument('--timeout', type=float, default=900, help='Per execution timeout in seconds')
+    parser.add_argument('--timeout', type=float, default=900)
     parser.add_argument('--output-root', type=Path, default=Path('outputs/development_batch'))
     args = parser.parse_args()
-    if args.timeout <= 0:
-        parser.error('--timeout must be positive')
+    import math
+    if not math.isfinite(args.timeout) or args.timeout <= 0 or args.max_attempts < 1:
+        parser.error('timeout must be finite and positive; max-attempts must be positive')
+    if args.retry_candidates and not args.execute:
+        parser.error('--retry-candidates requires --execute')
     cases = [item for item in development_cases() if args.case is None or item[0] == args.case]
     if not cases:
         parser.error('Unknown case')
@@ -59,60 +129,61 @@ def main():
     root.mkdir(parents=True)
     rows = []
     for name, scene in cases:
-        folder = root / name
+        folder = root/name
         folder.mkdir()
         scene['scene_id'] = name
-        scene_path, plan_path = folder / 'scene.json', folder / 'plan.json'
-        scene_path.write_text(json.dumps(scene, indent=2))
+        (folder/'scene.json').write_text(json.dumps(scene, indent=2))
         initial = routes(scene)
-        plan = plan_one_move(scene)
-        plan_path.write_text(json.dumps(plan, indent=2))
-        row = dict(case=name, planner_status=plan['status'],
-                   requested_before=initial['requested'], protected_before=initial['protected'],
-                   predicted_requested='', predicted_protected='', displacement_m='',
-                   execution_status='not_requested', placement_success='', retreat_success='',
-                   requested_after='', protected_after='', overall_success='',
-                   error='', result_file='')
+        baseline = plan_one_move(scene)
+        (folder/'geometry_plan.json').write_text(json.dumps(baseline, indent=2))
+        attempts = []
+
+        def evaluate(candidate_scene, action):
+            number = len(attempts)+1
+            print(f'Executing {name}, candidate {number}: {action["destination_xy_m"]}', flush=True)
+            attempt = run_candidate(candidate_scene, action, folder/'attempts'/f'{number:03d}',
+                                    args.timeout, args.gif)
+            attempts.append(attempt)
+            (folder/'attempts.json').write_text(json.dumps(attempts, indent=2))
+            if attempt.get('infrastructure_error'):
+                raise ExecutionInfrastructureError(attempt['reason'])
+            return attempt
+
+        plan = baseline
+        if args.execute and baseline['actions']:
+            try:
+                if args.retry_candidates:
+                    plan = plan_one_move(scene, feasibility_check=evaluate,
+                                         max_feasibility_checks=args.max_attempts)
+                else:
+                    evaluate(scene, baseline['actions'][0])
+            except ExecutionInfrastructureError as exc:
+                plan = {'status': 'execution_error', 'actions': [], 'error': str(exc)}
+        (folder/'plan.json').write_text(json.dumps(plan, indent=2))
+        row = dict(case=name, mode='simulation_retry' if args.retry_candidates else 'geometry_baseline',
+                   planner_status=plan['status'], requested_before=initial['requested'],
+                   protected_before=initial['protected'], predicted_requested='', predicted_protected='',
+                   displacement_m='', execution_status='not_requested', attempt_count=len(attempts),
+                   placement_success='', retreat_success='', requested_after='', protected_after='',
+                   overall_success='', error='', result_file='')
         if plan['actions']:
             action = plan['actions'][0]
             prediction = routes(moved_scene(scene, action['object_id'], action['destination_xy_m']))
-            row.update(predicted_requested=prediction['requested'],
-                       predicted_protected=prediction['protected'], displacement_m=plan['cost'][1])
-            if args.execute:
-                command = [sys.executable, str(Path(__file__).with_name('room_env.py')),
-                           '--scene', str(scene_path.resolve()), '--execute-plan', str(plan_path.resolve()),
-                           '--base-retreat', '--output-root', str((folder / 'execution').resolve())]
-                if args.gif:
-                    command.append('--gif')
-                print(f'Executing {name}', flush=True)
-                with (folder / 'execution.log').open('w') as log:
-                    try:
-                        completed = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT,
-                                                   timeout=args.timeout, check=False)
-                        row['execution_status'] = 'completed' if completed.returncode == 0 else 'failed'
-                    except subprocess.TimeoutExpired:
-                        row.update(execution_status='timeout', error='Execution timed out')
-                results = list((folder / 'execution').glob('floor-relocation/*/relocation_result.json'))
-                if results:
-                    result = json.loads(results[-1].read_text())
-                    observed = result.get('routes_after', {})
-                    row.update(placement_success=result.get('placement_success', False),
-                               retreat_success=result.get('base_retreat', {}).get('passed', False),
-                               requested_after=observed.get('requested', {}).get('accessible', ''),
-                               protected_after=observed.get('protected', {}).get('accessible', ''),
-                               overall_success=(row['execution_status'] == 'completed' and result.get('success', False)),
-                               error=row['error'] or result.get('error', ''),
-                               result_file=str(results[-1].resolve()))
-                else:
-                    lines = (folder / 'execution.log').read_text(errors='replace').splitlines()
-                    detail = next((line.strip() for line in reversed(lines) if line.strip()),
-                                  'No result JSON; execution.log is empty')
-                    row.update(overall_success=False, error=row['error'] or detail)
-        elif plan['status'] == 'success':
-            row.update(execution_status='no_move_needed',
-                       predicted_requested=initial['requested'], predicted_protected=initial['protected'])
-        else:
-            row['execution_status'] = 'no_execution_plan'
+            row.update(predicted_requested=prediction['requested'], predicted_protected=prediction['protected'],
+                       displacement_m=plan['cost'][1])
+        if attempts:
+            last = attempts[-1]
+            row.update(execution_status=last['execution_status'],
+                       placement_success=last['placement_success'], retreat_success=last['retreat_success'],
+                       requested_after=last['requested_after'], protected_after=last['protected_after'],
+                       overall_success=last['feasible'], error='' if last['feasible'] else last['reason'],
+                       result_file=last['result_file'])
+        elif plan['status'] == 'success' and not plan['actions']:
+            row.update(execution_status='no_move_needed', overall_success='',
+                       predicted_requested=initial['requested'], predicted_protected=initial['protected'],
+                       requested_after=initial['requested'], protected_after=initial['protected'])
+        elif not plan['actions']:
+            row.update(execution_status='no_execution_plan', overall_success='')
         rows.append(row)
         save_summary(root, rows)
         print(name, row['planner_status'], row['execution_status'], flush=True)
