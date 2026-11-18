@@ -6,6 +6,10 @@ import pytest
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
+# Test uses room_env.make_layout only as a fixture factory. It does not import ManiSkill.
+REPO = HERE
+if REPO.is_dir():
+    sys.path.insert(0,str(REPO))
 from room_env import make_layout
 from scene_adapter import moved_scene
 from accessibility import check_routes

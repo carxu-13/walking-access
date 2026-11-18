@@ -7,7 +7,7 @@ from matplotlib.patches import Rectangle
 import numpy as np
 from accessibility import check_routes, object_rect, robot_rect, room_rect
 from placements import generate_destinations
-from planner import plan_one_move
+from planner import plan
 from scene_adapter import load_scene, moved_scene
 
 
@@ -41,22 +41,27 @@ def plot_scene(scene, path, destinations=None):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--scene',type=Path,required=True)
+    parser.add_argument('--max-moves',type=int,choices=[0,1,2],default=2)
     parser.add_argument('--out',type=Path,default=Path('outputs/planner_pilot'))
     args=parser.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     scene=load_scene(args.scene)
     print('initial routes:', {k:v['accessible'] for k,v in check_routes(scene)['routes'].items()})
-    candidates=generate_destinations(scene,'cube')
-    print('geometric candidates:',len(candidates))
+    candidates = [c for obj in scene['movable']
+                  for c in generate_destinations(scene, obj['id'])]
+    print('geometric candidates:', len(candidates))
     plot_scene(scene,args.out/'before.png')
     plot_scene(scene,args.out/'candidates.png',candidates)
-    solution=plan_one_move(scene)
-    print('one-move plan:',json.dumps(solution,indent=2))
+    solution=plan(scene, max_moves=args.max_moves)
+    print('bounded relocation plan:',json.dumps(solution,indent=2))
     (args.out/'plan.json').write_text(json.dumps(solution,indent=2))
+    current = scene
+    for i, action in enumerate(solution['actions'], start=1):
+        current=moved_scene(current, action['object_id'], action['destination_xy_m'])
+        plot_scene(current, args.out/f'after_move_{i}.png')
+        print(f'after move {i}:',
+              {k:v['accessible'] for k,v in check_routes(current)['routes'].items()})
     if solution['actions']:
-        action=solution['actions'][0]
-        after=moved_scene(scene,action['object_id'],action['destination_xy_m'])
-        plot_scene(after,args.out/'after.png')
-        print('final routes:',{k:v['accessible'] for k,v in check_routes(after)['routes'].items()})
+        plot_scene(current, args.out/'after.png')
     print('files:',args.out.resolve())
 
 
