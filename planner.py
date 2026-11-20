@@ -177,6 +177,11 @@ def plan(scene, max_moves=2, spacing_m=0.25, feasibility_checker=None):
             'diagnostics': {**counts, 'feasibility_checks': fc['checks'], 'feasibility_infeasible': fc['infeasible'], 'feasibility_unknown': fc['unknown'], 'planning_time_s': round(time.perf_counter()-start, 6)}}
 
 
-def plan_one_move(scene, spacing_m=0.25, feasibility_check=None, max_feasibility_checks=None):
-    """Compatibility wrapper for the existing demo and original pilot tests."""
-    return plan(scene, max_moves=1, spacing_m=spacing_m)
+def plan_one_move(scene, spacing_m=0.25, feasibility_check=None):
+    """Find a one-move plan, optionally using robot feasibility predictions."""
+    return plan(
+        scene,
+        max_moves=1,
+        spacing_m=spacing_m,
+        feasibility_checker=feasibility_check,
+    )

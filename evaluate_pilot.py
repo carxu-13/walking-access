@@ -1,14 +1,18 @@
-"""Generate ten development cases and optionally execute their one-move plans."""
+"""Generate ten development cases and plan up to two relocations.
+
+Simulation execution currently supports one-move plans.
+"""
 import argparse
 import csv
 from datetime import datetime
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
 
 from accessibility import check_routes
-from planner import plan_one_move
+from planner import plan as make_plan
 from room_env import make_layout
 from scene_adapter import moved_scene
 
@@ -79,6 +83,7 @@ def run_candidate(scene, action, folder, timeout, gif=False):
             if not isinstance(result, dict):
                 raise ValueError('Result JSON must be an object')
         except (ValueError, OSError) as exc:
+            result = {}
             record.update(reason=f'Unreadable execution result: {exc}', infrastructure_error=True)
     elif not record.get('infrastructure_error'):
         lines = (folder/'execution.log').read_text(errors='replace').splitlines()
@@ -108,20 +113,28 @@ def run_candidate(scene, action, folder, timeout, gif=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--execute', action='store_true')
+    parser.add_argument('--max-moves', type=int, choices=(0, 1, 2), default=2, help='Maximum relocations allowed during planning (default: 2)',)
     parser.add_argument('--retry-candidates', action='store_true',
-                        help='Test ranked candidates from fresh simulation resets')
+                        help='Currently unavailable: requires a feasibility-checker adapter')
     parser.add_argument('--max-attempts', type=int, default=5,
-                        help='Maximum candidate rollouts per case in retry mode (default: 5)')
+                        help='Reserved for retry mode; currently unused')
     parser.add_argument('--case')
     parser.add_argument('--gif', action='store_true')
     parser.add_argument('--timeout', type=float, default=900)
     parser.add_argument('--output-root', type=Path, default=Path('outputs/development_batch'))
     args = parser.parse_args()
-    import math
+    if args.execute and args.max_moves != 1:
+        parser.error(
+            'Execution currently supports one-move plans only. '
+            'Use --execute --max-moves 1, or omit --execute for two-move planning.'
+        )
+    if args.retry_candidates:
+        parser.error(
+            'Candidate retries need updating for the new feasibility-checker '
+            'interface. Omit --retry-candidates for now.'
+        )
     if not math.isfinite(args.timeout) or args.timeout <= 0 or args.max_attempts < 1:
         parser.error('timeout must be finite and positive; max-attempts must be positive')
-    if args.retry_candidates and not args.execute:
-        parser.error('--retry-candidates requires --execute')
     cases = [item for item in development_cases() if args.case is None or item[0] == args.case]
     if not cases:
         parser.error('Unknown case')
@@ -134,7 +147,7 @@ def main():
         scene['scene_id'] = name
         (folder/'scene.json').write_text(json.dumps(scene, indent=2))
         initial = routes(scene)
-        baseline = plan_one_move(scene)
+        baseline = make_plan(scene, max_moves=args.max_moves)
         (folder/'geometry_plan.json').write_text(json.dumps(baseline, indent=2))
         attempts = []
 
@@ -152,23 +165,25 @@ def main():
         plan = baseline
         if args.execute and baseline['actions']:
             try:
-                if args.retry_candidates:
-                    plan = plan_one_move(scene, feasibility_check=evaluate,
-                                         max_feasibility_checks=args.max_attempts)
-                else:
-                    evaluate(scene, baseline['actions'][0])
+                evaluate(scene, baseline['actions'][0])
             except ExecutionInfrastructureError as exc:
                 plan = {'status': 'execution_error', 'actions': [], 'error': str(exc)}
         (folder/'plan.json').write_text(json.dumps(plan, indent=2))
-        row = dict(case=name, mode='simulation_retry' if args.retry_candidates else 'geometry_baseline',
+        row = dict(case=name, mode='simulation_single' if args.execute else 'geometry_baseline',
                    planner_status=plan['status'], requested_before=initial['requested'],
                    protected_before=initial['protected'], predicted_requested='', predicted_protected='',
                    displacement_m='', execution_status='not_requested', attempt_count=len(attempts),
                    placement_success='', retreat_success='', requested_after='', protected_after='',
                    overall_success='', error='', result_file='')
         if plan['actions']:
-            action = plan['actions'][0]
-            prediction = routes(moved_scene(scene, action['object_id'], action['destination_xy_m']))
+            predicted_scene = scene
+            for action in plan['actions']:
+                predicted_scene = moved_scene(
+                    predicted_scene,
+                    action['object_id'],
+                    action['destination_xy_m'],
+                )
+            prediction = routes(predicted_scene)
             row.update(predicted_requested=prediction['requested'], predicted_protected=prediction['protected'],
                        displacement_m=plan['cost'][1])
         if attempts:

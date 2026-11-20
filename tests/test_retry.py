@@ -40,7 +40,7 @@ def test_reject_retry_accept_and_no_mutation(modules):
         seen.append(a['destination_id'])
         s['movable'].clear()
         return {'feasible':len(seen)==2}
-    result=planner.plan_one_move(scene,feasibility_check=callback,max_feasibility_checks=3)
+    result=planner.plan_one_move(scene,feasibility_check=callback)
     assert seen==['1','2']
     assert result['actions'][0]['destination_id']=='2'
     assert scene['movable']==[{'id':'cube'}]
@@ -49,8 +49,8 @@ def test_budget_differs_from_exhausted_candidates(modules):
     p,_=modules
     scene={'movable':[{'id':'cube'}]}
     callback=lambda *a:{'feasible':False}
-    assert p.plan_one_move(scene,feasibility_check=callback,max_feasibility_checks=1)['status']=='feasibility_budget_exhausted'
-    assert p.plan_one_move(scene,feasibility_check=callback,max_feasibility_checks=3)['status']=='no_plan_passed_feasibility_check'
+    assert p.plan_one_move(scene,feasibility_check=callback)['status']=='feasibility_budget_exhausted'
+    assert p.plan_one_move(scene,feasibility_check=callback)['status']=='no_plan_passed_feasibility_check'
 
 def test_baseline_and_no_move(modules):
     p,_=modules
