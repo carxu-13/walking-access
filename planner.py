@@ -1,4 +1,4 @@
-"""Accessibility-only bounded rearrangement search (no robot execution).
+"""Shared bounded rearrangement search with optional feasibility checking.
 
 Caroline's room_env scene dictionary is the input. Candidate placements come from
 placements.generate_destinations on EACH hypothetical state, not hardcoded poses.
@@ -46,11 +46,13 @@ def _solution(actions, displacement, checks, candidates_tested, elapsed, feasibi
             'feasibility_checks': feasibility_counts['checks'],
             'feasibility_infeasible': feasibility_counts['infeasible'],
             'feasibility_unknown': feasibility_counts['unknown'],
+            'feasibility_results': feasibility_counts['records'],
         },
     }
 
 
-def plan(scene, max_moves=2, spacing_m=0.25, feasibility_checker=None):
+def plan(scene, max_moves=2, spacing_m=0.25, feasibility_checker=None,
+         max_feasibility_checks=None, stop_on_unknown=False):
     """Find minimum-relocation route-clearing plan, up to two relocations.
 
     Protected routes (all routes except 'requested') must be clear initially and
@@ -63,13 +65,18 @@ def plan(scene, max_moves=2, spacing_m=0.25, feasibility_checker=None):
     """
     if max_moves not in (0, 1, 2):
         raise ValueError('This starter supports max_moves=0, 1, or 2')
+    if max_feasibility_checks is not None:
+        if type(max_feasibility_checks) is not int or max_feasibility_checks < 1:
+            raise ValueError('max_feasibility_checks must be a positive integer')
+        if max_moves != 1:
+            raise ValueError('Bounded simulation checks currently require max_moves=1')
     validate_scene(scene)
     if 'requested' not in scene['routes']:
         raise ValueError("Expected a route named 'requested'")
     start = time.perf_counter()
     protected = sorted(k for k in scene['routes'] if k != 'requested')
     counts = {'route_checks': 0, 'candidate_actions_checked': 0}
-    fc = {'checks': 0, 'infeasible': 0, 'unknown': 0}
+    fc = {'checks': 0, 'infeasible': 0, 'unknown': 0, 'records': []}
     aware = feasibility_checker is not None
 
     def route_report(state):
@@ -94,8 +101,9 @@ def plan(scene, max_moves=2, spacing_m=0.25, feasibility_checker=None):
             raw = feasibility_checker(copy.deepcopy(before), copy.deepcopy(action))
             result = normalize_feasibility(raw)
         except TimeoutError:
-            fc['unknown'] += 1
-            return None
+            result = {'status': 'unknown', 'reason': 'Checker timed out',
+                      'check_time_s': 0.0, 'predicted_robot': None}
+        fc['records'].append({'action': copy.deepcopy(action), 'result': copy.deepcopy(result)})
         if result['status'] == 'infeasible':
             fc['infeasible'] += 1
             return None
@@ -114,18 +122,22 @@ def plan(scene, max_moves=2, spacing_m=0.25, feasibility_checker=None):
     initial = route_report(scene)
     if not _accessible(initial, protected):
         return {'status': 'invalid_initial_protected_route', 'actions': [],
-                'diagnostics': {**counts, 'feasibility_checks': fc['checks'], 'feasibility_infeasible': fc['infeasible'], 'feasibility_unknown': fc['unknown'], 'planning_time_s': round(time.perf_counter()-start, 6)}}
+                'diagnostics': {**counts, 'feasibility_checks': fc['checks'], 'feasibility_infeasible': fc['infeasible'], 'feasibility_unknown': fc['unknown'], 'feasibility_results': fc['records'], 'planning_time_s': round(time.perf_counter()-start, 6)}}
     if initial['requested']['accessible']:
         return done([], 0.0)
     if max_moves == 0:
         return {'status': 'no_plan_within_candidates_and_depth', 'actions': [],
-                'diagnostics': {**counts, 'feasibility_checks': fc['checks'], 'feasibility_infeasible': fc['infeasible'], 'feasibility_unknown': fc['unknown'], 'planning_time_s': round(time.perf_counter()-start, 6)}}
+                'diagnostics': {**counts, 'feasibility_checks': fc['checks'], 'feasibility_infeasible': fc['infeasible'], 'feasibility_unknown': fc['unknown'], 'feasibility_results': fc['records'], 'planning_time_s': round(time.perf_counter()-start, 6)}}
 
     # Search depth one first, while collecting intermediate states for depth two.
     # A* and geometry are evaluated independently after every hypothetical move.
     first_states = []
     best_one = None
-    for candidate in destinations(scene):
+    # Global cost ordering makes the first accepted one-move result optimal
+    # within the generated candidates and the checker outcomes observed.
+    ordered = sorted(destinations(scene),
+                     key=lambda c: (c['displacement_m'], c['object_id'], c['id']))
+    for candidate in ordered:
         after = moved_scene(scene, candidate['object_id'], candidate['destination_xy_m'])
         routes = route_report(after)
         if not _accessible(routes, protected):
@@ -134,11 +146,24 @@ def plan(scene, max_moves=2, spacing_m=0.25, feasibility_checker=None):
         cost = candidate['displacement_m']
         ordering = (cost, _action_key(action))
         if routes['requested']['accessible']:
+            if (max_feasibility_checks is not None and aware and
+                    fc['checks'] >= max_feasibility_checks):
+                result = done([], 0.)
+                result.update(status='feasibility_budget_exhausted', assumption='search_incomplete')
+                result.pop('cost', None)
+                return result
             successor = predicted_successor(scene, after, action, needs_next_move=False)
+            if stop_on_unknown and aware and fc['records'][-1]['result']['status'] == 'unknown':
+                result = done([], 0.)
+                result.update(status='feasibility_unknown', assumption='search_incomplete')
+                result.pop('cost', None)
+                return result
             if successor is None:
                 continue
             if not _accessible(route_report(successor), protected + ['requested']):
                 continue
+            if max_moves == 1:
+                return done([action], cost)
             if best_one is None or ordering < best_one[0]:
                 best_one = (ordering, action, cost)
         elif max_moves == 2:
@@ -151,8 +176,14 @@ def plan(scene, max_moves=2, spacing_m=0.25, feasibility_checker=None):
     if best_one is not None:
         return done([best_one[1]], best_one[2])
     if max_moves == 1:
-        return {'status': 'no_plan_within_candidates_and_depth', 'actions': [],
-                'diagnostics': {**counts, 'feasibility_checks': fc['checks'], 'feasibility_infeasible': fc['infeasible'], 'feasibility_unknown': fc['unknown'], 'planning_time_s': round(time.perf_counter()-start, 6)}}
+        result = done([], 0.)
+        status = ('no_plan_passed_feasibility_check' if aware and fc['checks'] else
+                  'no_plan_within_candidates_and_depth')
+        if fc['unknown']:
+            status = 'feasibility_unknown'
+        result.update(status=status, assumption='no_accepted_plan')
+        result.pop('cost', None)
+        return result
 
     best_two = None
     for intermediate, first_action, first_distance in first_states:
@@ -174,14 +205,10 @@ def plan(scene, max_moves=2, spacing_m=0.25, feasibility_checker=None):
     if best_two is not None:
         return done([best_two[1], best_two[2]], best_two[3])
     return {'status': 'no_plan_within_candidates_and_depth', 'actions': [],
-            'diagnostics': {**counts, 'feasibility_checks': fc['checks'], 'feasibility_infeasible': fc['infeasible'], 'feasibility_unknown': fc['unknown'], 'planning_time_s': round(time.perf_counter()-start, 6)}}
+            'diagnostics': {**counts, 'feasibility_checks': fc['checks'], 'feasibility_infeasible': fc['infeasible'], 'feasibility_unknown': fc['unknown'], 'feasibility_results': fc['records'], 'planning_time_s': round(time.perf_counter()-start, 6)}}
 
 
 def plan_one_move(scene, spacing_m=0.25, feasibility_check=None):
-    """Find a one-move plan, optionally using robot feasibility predictions."""
-    return plan(
-        scene,
-        max_moves=1,
-        spacing_m=spacing_m,
-        feasibility_checker=feasibility_check,
-    )
+    """Compatibility wrapper; use plan() for budgets and two-move search."""
+    return plan(scene, max_moves=1, spacing_m=spacing_m,
+                feasibility_checker=feasibility_check)

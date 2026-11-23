@@ -10,6 +10,9 @@ import math
 from pathlib import Path
 import subprocess
 import sys
+import time
+from fetch_feasibility import checker_result, supported_action, SCOPE, GRASP, APPROACH
+from feasibility import apply_predicted_robot_state
 
 from accessibility import check_routes
 from planner import plan as make_plan
@@ -71,6 +74,8 @@ def run_candidate(scene, action, folder, timeout, gif=False):
             if completed.returncode < 0:
                 record.update(reason=f'Executor terminated by signal {-completed.returncode}',
                               infrastructure_error=True)
+        except OSError as exc:
+            record.update(reason=f'Could not launch executor: {exc}', infrastructure_error=True)
         except subprocess.TimeoutExpired:
             record.update(execution_status='timeout', reason='Execution timed out', infrastructure_error=True)
     paths = list((folder/'execution').glob('floor-relocation/*/relocation_result.json'))
@@ -115,9 +120,9 @@ def main():
     parser.add_argument('--execute', action='store_true')
     parser.add_argument('--max-moves', type=int, choices=(0, 1, 2), default=2, help='Maximum relocations allowed during planning (default: 2)',)
     parser.add_argument('--retry-candidates', action='store_true',
-                        help='Currently unavailable: requires a feasibility-checker adapter')
+                        help='Use one-move rollout checks to reject candidates and try alternatives')
     parser.add_argument('--max-attempts', type=int, default=5,
-                        help='Reserved for retry mode; currently unused')
+                        help='Maximum rollout checks per case in retry mode')
     parser.add_argument('--case')
     parser.add_argument('--gif', action='store_true')
     parser.add_argument('--timeout', type=float, default=900)
@@ -128,11 +133,8 @@ def main():
             'Execution currently supports one-move plans only. '
             'Use --execute --max-moves 1, or omit --execute for two-move planning.'
         )
-    if args.retry_candidates:
-        parser.error(
-            'Candidate retries need updating for the new feasibility-checker '
-            'interface. Omit --retry-candidates for now.'
-        )
+    if args.retry_candidates and not args.execute:
+        parser.error('--retry-candidates requires --execute --max-moves 1')
     if not math.isfinite(args.timeout) or args.timeout <= 0 or args.max_attempts < 1:
         parser.error('timeout must be finite and positive; max-attempts must be positive')
     cases = [item for item in development_cases() if args.case is None or item[0] == args.case]
@@ -154,27 +156,41 @@ def main():
         def evaluate(candidate_scene, action):
             number = len(attempts)+1
             print(f'Executing {name}, candidate {number}: {action["destination_xy_m"]}', flush=True)
-            attempt = run_candidate(candidate_scene, action, folder/'attempts'/f'{number:03d}',
-                                    args.timeout, args.gif)
+            started = time.perf_counter()
+            supported, reason = supported_action(candidate_scene, action)
+            if supported:
+                attempt = run_candidate(candidate_scene, action, folder/'attempts'/f'{number:03d}',
+                                        args.timeout, args.gif)
+            else:
+                attempt = dict(action=action, feasible=False, infrastructure_error=True,
+                    execution_status='unsupported', reason=reason, result_file='',
+                    placement_success=False, retreat_success=False,
+                    requested_after='', protected_after='')
+            checked = checker_result(attempt, time.perf_counter()-started)
+            attempt.update(checker_result=checked, check_scope=SCOPE,
+                           grasp_id=action.get('grasp_id', GRASP),
+                           approach_id=action.get('approach_id', APPROACH))
             attempts.append(attempt)
             (folder/'attempts.json').write_text(json.dumps(attempts, indent=2))
-            if attempt.get('infrastructure_error'):
-                raise ExecutionInfrastructureError(attempt['reason'])
-            return attempt
+            return checked
 
         plan = baseline
         if args.execute and baseline['actions']:
-            try:
+            if args.retry_candidates:
+                plan = make_plan(scene, max_moves=1, feasibility_checker=evaluate,
+                                 max_feasibility_checks=args.max_attempts, stop_on_unknown=True)
+            else:
                 evaluate(scene, baseline['actions'][0])
-            except ExecutionInfrastructureError as exc:
-                plan = {'status': 'execution_error', 'actions': [], 'error': str(exc)}
+
         (folder/'plan.json').write_text(json.dumps(plan, indent=2))
-        row = dict(case=name, mode='simulation_single' if args.execute else 'geometry_baseline',
+        row = dict(case=name, mode=('simulation_retry' if args.retry_candidates else
+                              'simulation_single' if args.execute else 'geometry_baseline'),
                    planner_status=plan['status'], requested_before=initial['requested'],
                    protected_before=initial['protected'], predicted_requested='', predicted_protected='',
                    displacement_m='', execution_status='not_requested', attempt_count=len(attempts),
                    placement_success='', retreat_success='', requested_after='', protected_after='',
-                   overall_success='', error='', result_file='')
+                   overall_success='', checker_status='', check_time_s=sum(
+                       a['checker_result']['check_time_s'] for a in attempts), error='', result_file='')
         if plan['actions']:
             predicted_scene = scene
             for action in plan['actions']:
@@ -183,15 +199,30 @@ def main():
                     action['object_id'],
                     action['destination_xy_m'],
                 )
+            if args.retry_candidates:
+                records = plan.get('diagnostics', {}).get('feasibility_results', [])
+                for entry in reversed(records):
+                    if entry['result']['status'] == 'feasible' and entry['action'] == plan['actions'][-1]:
+                        predicted_scene = apply_predicted_robot_state(
+                            predicted_scene, entry['result']['predicted_robot'])
+                        break
             prediction = routes(predicted_scene)
             row.update(predicted_requested=prediction['requested'], predicted_protected=prediction['protected'],
                        displacement_m=plan['cost'][1])
         if attempts:
             last = attempts[-1]
+            # The planner can reject a physically successful candidate if its
+            # hypothetical successor fails the route check. Do not report that
+            # attempt as an accepted plan.
+            if args.retry_candidates and plan['actions']:
+                last = next(a for a in reversed(attempts) if a['action'] == plan['actions'][-1])
+            accepted = bool(plan['actions'] and last['checker_result']['status'] == 'feasible')
             row.update(execution_status=last['execution_status'],
                        placement_success=last['placement_success'], retreat_success=last['retreat_success'],
                        requested_after=last['requested_after'], protected_after=last['protected_after'],
-                       overall_success=last['feasible'], error='' if last['feasible'] else last['reason'],
+                       overall_success=accepted, checker_status=last['checker_result']['status'],
+                       error='' if accepted else (plan['status'] if last['checker_result']['status'] == 'feasible'
+                                                  else last['checker_result']['reason']),
                        result_file=last['result_file'])
         elif plan['status'] == 'success' and not plan['actions']:
             row.update(execution_status='no_move_needed', overall_success='',
