@@ -1,0 +1,116 @@
+{
+  "scene_dir": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1",
+  "cases": [
+    "eval_001",
+    "eval_002",
+    "eval_003",
+    "eval_004",
+    "eval_005",
+    "eval_006",
+    "eval_007",
+    "eval_008",
+    "eval_009",
+    "eval_010",
+    "eval_011",
+    "eval_012",
+    "eval_013",
+    "eval_014",
+    "eval_015",
+    "eval_016",
+    "eval_017",
+    "eval_018",
+    "eval_019",
+    "eval_020"
+  ],
+  "source_files": {
+    "eval_001": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_001.json",
+      "sha256": "1fe8b4307496ade7970a370750b185d993a1ee8d025daf9ed1bdeb899fe5cd9e"
+    },
+    "eval_002": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_002.json",
+      "sha256": "eec0b3d022adbbe87ca42178e0a3f495943cfc9acc8e664acf429805153fedb0"
+    },
+    "eval_003": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_003.json",
+      "sha256": "c7dc03da0f1a552da876f4505ab39966df8558c40e5131321af542a572c412c0"
+    },
+    "eval_004": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_004.json",
+      "sha256": "9f4a25bff9c7ec233ce47cb32ed4e23e70326480ecd4b664732d9c6bec903380"
+    },
+    "eval_005": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_005.json",
+      "sha256": "4519f4b2a1651d8d69df248c40019cc45d5a92bc20249d4922d52f7401cf74e7"
+    },
+    "eval_006": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_006.json",
+      "sha256": "994036689f005946616628e34dbb61ec9ec5d24be06cc3a0084977d48c60dd98"
+    },
+    "eval_007": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_007.json",
+      "sha256": "35545f4e010f590df5bc112c9fe47bc3c3dd5f92f20865a4e3bf2aceda6e0cc1"
+    },
+    "eval_008": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_008.json",
+      "sha256": "e7bb2d49c05750ab71a616e361a189d0735c228a0bd58ea42fc66608cba79107"
+    },
+    "eval_009": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_009.json",
+      "sha256": "0a2221d6ddfa25f8d501a292a6369b62960c178c9f5d6bfcf6b7a4b06df4e56c"
+    },
+    "eval_010": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_010.json",
+      "sha256": "d93c5eccd2672af1563b8fb5342b53890eeab5a219931c7525d96811a0416946"
+    },
+    "eval_011": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_011.json",
+      "sha256": "175918292c361af3be3080a5b09ae969d999b5e5a20be0662a534d6fc164ae65"
+    },
+    "eval_012": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_012.json",
+      "sha256": "83f659a22fa409ffe38ecf7033dc8bc8ae59c18e9a2fde5fda3831894384a9a5"
+    },
+    "eval_013": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_013.json",
+      "sha256": "ba799442041f589a07ae760c03820ca185b6c402cfbe84bb57a7c82e17e95c42"
+    },
+    "eval_014": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_014.json",
+      "sha256": "ec34074fc2e39c48c98f22f27f2f7a6c52bb2233e6e1f0d15e56714168fec1d4"
+    },
+    "eval_015": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_015.json",
+      "sha256": "ca85cbc7712787eec60bade41b0f914fd9cf067a1c0fd9404d6b0b19166d61ca"
+    },
+    "eval_016": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_016.json",
+      "sha256": "c51932df0b11b356d3b32b91940cbce65131db083c508345555937f617155f54"
+    },
+    "eval_017": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_017.json",
+      "sha256": "67a41c28145df223ed277726f186e6b94cb6671afa324b1be3d815cc8d704113"
+    },
+    "eval_018": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_018.json",
+      "sha256": "779443972552c90768c5e8e7f6cd26091cb072fabc7354605f703ee60bc4d2ba"
+    },
+    "eval_019": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_019.json",
+      "sha256": "b03cdb820cd742c8c8e522b3fa2e1f1148b567c55b8e7fe988dfb651758613e3"
+    },
+    "eval_020": {
+      "path": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/scenes/evaluation_v1/eval_020.json",
+      "sha256": "3ef26f6819c49b047fcd356b4e8a7b7e091f04046eaaa26cd7e67c063af1fbdb"
+    }
+  },
+  "execute": true,
+  "max_moves": 1,
+  "retry_candidates": true,
+  "max_attempts": 5,
+  "timeout_s": 900,
+  "gif": false,
+  "python_executable": "/home/xdz3ke/.conda/envs/walking-accessibility-py311/bin/python",
+  "python_version": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+  "evaluator_sha256": "54f5761162b81a315cece9ca77d81e11aad02a5813e57ebdfd4aa8388f7c5f30"
+}

@@ -1,4 +1,4 @@
-"""Generate ten development cases and plan up to two relocations.
+"""Evaluate development cases or saved scene JSON files, planning up to two relocations.
 
 Simulation execution currently supports one-move plans.
 """
@@ -6,6 +6,8 @@ import argparse
 import csv
 from datetime import datetime
 import json
+import hashlib
+import re
 import math
 from pathlib import Path
 import subprocess
@@ -17,7 +19,7 @@ from feasibility import apply_predicted_robot_state
 from accessibility import check_routes
 from planner import plan as make_plan
 from room_env import make_layout
-from scene_adapter import moved_scene
+from scene_adapter import moved_scene, validate_scene
 
 
 def development_cases():
@@ -35,6 +37,39 @@ def development_cases():
     ]
     cases.append(('no_destination', scene))
     return cases
+
+
+
+def load_saved_cases(scene_dir):
+    """Read all top-level scene JSONs in deterministic filename order.
+
+    Keep generator manifests outside this directory. Malformed files are
+    errors, never silently omitted from the evaluation denominator.
+    """
+    scene_dir = Path(scene_dir)
+    if not scene_dir.is_dir():
+        raise ValueError(f'Scene directory does not exist: {scene_dir}')
+    paths = sorted(scene_dir.glob('*.json'))
+    if not paths:
+        raise ValueError(f'No scene JSON files found in {scene_dir}')
+    cases, sources = [], {}
+    for path in paths:
+        name = path.stem
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', name):
+            raise ValueError(f'Use a simple filename for scene: {path.name}')
+        try:
+            raw = path.read_bytes()
+            scene = json.loads(raw)
+            if not isinstance(scene, dict):
+                raise ValueError('Expected a scene object')
+            validate_scene(scene)
+        except (ValueError, TypeError, KeyError, IndexError, AttributeError,
+                NotImplementedError, OSError) as exc:
+            raise ValueError(f'Invalid scene {path}: {exc}') from exc
+        cases.append((name, scene))
+        sources[name] = {'path': str(path.resolve()),
+                         'sha256': hashlib.sha256(raw).hexdigest()}
+    return cases, sources
 
 
 def routes(scene):
@@ -123,7 +158,9 @@ def main():
                         help='Use one-move rollout checks to reject candidates and try alternatives')
     parser.add_argument('--max-attempts', type=int, default=5,
                         help='Maximum rollout checks per case in retry mode')
-    parser.add_argument('--case')
+    parser.add_argument('--scene-dir', type=Path,
+                        help='Directory of saved scene JSONs; otherwise use development cases')
+    parser.add_argument('--case', help='Case name (filename without .json for saved scenes)')
     parser.add_argument('--gif', action='store_true')
     parser.add_argument('--timeout', type=float, default=900)
     parser.add_argument('--output-root', type=Path, default=Path('outputs/development_batch'))
@@ -137,11 +174,31 @@ def main():
         parser.error('--retry-candidates requires --execute --max-moves 1')
     if not math.isfinite(args.timeout) or args.timeout <= 0 or args.max_attempts < 1:
         parser.error('timeout must be finite and positive; max-attempts must be positive')
-    cases = [item for item in development_cases() if args.case is None or item[0] == args.case]
+    sources = {}
+    if args.scene_dir is not None:
+        try:
+            cases, sources = load_saved_cases(args.scene_dir)
+        except ValueError as exc:
+            parser.error(str(exc))
+    else:
+        cases = development_cases()
+    cases = [item for item in cases if args.case is None or item[0] == args.case]
     if not cases:
         parser.error('Unknown case')
     root = args.output_root / datetime.now().strftime('%Y%m%d_%H%M%S_%f')
     root.mkdir(parents=True)
+    # Record inputs before execution. Every case also gets its own scene.json.
+    config = {
+        'scene_dir': str(args.scene_dir.resolve()) if args.scene_dir else None,
+        'cases': [name for name, _ in cases],
+        'source_files': {name: sources[name] for name, _ in cases if name in sources},
+        'execute': args.execute, 'max_moves': args.max_moves,
+        'retry_candidates': args.retry_candidates, 'max_attempts': args.max_attempts,
+        'timeout_s': args.timeout, 'gif': args.gif,
+        'python_executable': sys.executable, 'python_version': sys.version,
+        'evaluator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    }
+    (root/'run_config.json').write_text(json.dumps(config, indent=2))
     rows = []
     for name, scene in cases:
         folder = root/name
@@ -238,3 +295,6 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+
