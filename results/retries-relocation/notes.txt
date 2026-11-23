@@ -1,0 +1,20 @@
+Experiment: single-move development suite with simulation retries
+
+Command:
+python evaluate_pilot.py --execute --max-moves 1 --retry-candidates --max-attempts 5
+
+Raw results:
+outputs/development_batch/20261123_160652_419520
+
+Results:
+- 7/7 relocation cases succeeded.
+- 6 succeeded on the first candidate.
+- cube_x2.45_y0.65 succeeded on the second candidate.
+- 8 simulation attempts total.
+- All 3 control cases behaved as expected.
+
+Scope:
+Development cases, not held-out evaluation.
+Each candidate runs in a fresh simulation.
+Fetch is initialized near the object.
+These results do not demonstrate navigation or two-move execution.
