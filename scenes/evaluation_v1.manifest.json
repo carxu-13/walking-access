@@ -1,0 +1,196 @@
+{
+  "seed": 20261123,
+  "count": 20,
+  "draws": 23,
+  "x_range_m": [
+    2.2,
+    3.0
+  ],
+  "y_range_m": [
+    0.42,
+    0.68
+  ],
+  "minimum_separation_m": 0.03,
+  "excluded_development_positions": [
+    [
+      2.65,
+      0.55
+    ],
+    [
+      2.45,
+      0.45
+    ],
+    [
+      2.45,
+      0.55
+    ],
+    [
+      2.45,
+      0.65
+    ],
+    [
+      2.85,
+      0.45
+    ],
+    [
+      2.85,
+      0.55
+    ],
+    [
+      2.85,
+      0.65
+    ]
+  ],
+  "selection": [
+    "legal cube footprint",
+    "requested route initially blocked",
+    "protected route initially clear",
+    "geometric one-move plan exists"
+  ],
+  "execution_used_for_selection": false,
+  "rejected_counts": {
+    "too_close_to_existing_position": 3
+  },
+  "scenes": [
+    {
+      "file": "eval_001.json",
+      "cube_xy_m": [
+        2.8039,
+        0.6533
+      ]
+    },
+    {
+      "file": "eval_002.json",
+      "cube_xy_m": [
+        2.724,
+        0.4616
+      ]
+    },
+    {
+      "file": "eval_003.json",
+      "cube_xy_m": [
+        2.8825,
+        0.521
+      ]
+    },
+    {
+      "file": "eval_004.json",
+      "cube_xy_m": [
+        2.3487,
+        0.5902
+      ]
+    },
+    {
+      "file": "eval_005.json",
+      "cube_xy_m": [
+        2.2591,
+        0.5304
+      ]
+    },
+    {
+      "file": "eval_006.json",
+      "cube_xy_m": [
+        2.4173,
+        0.4488
+      ]
+    },
+    {
+      "file": "eval_007.json",
+      "cube_xy_m": [
+        2.8431,
+        0.4933
+      ]
+    },
+    {
+      "file": "eval_008.json",
+      "cube_xy_m": [
+        2.5733,
+        0.5049
+      ]
+    },
+    {
+      "file": "eval_009.json",
+      "cube_xy_m": [
+        2.9591,
+        0.6171
+      ]
+    },
+    {
+      "file": "eval_010.json",
+      "cube_xy_m": [
+        2.2403,
+        0.6338
+      ]
+    },
+    {
+      "file": "eval_011.json",
+      "cube_xy_m": [
+        2.3567,
+        0.652
+      ]
+    },
+    {
+      "file": "eval_012.json",
+      "cube_xy_m": [
+        2.5818,
+        0.4497
+      ]
+    },
+    {
+      "file": "eval_013.json",
+      "cube_xy_m": [
+        2.7096,
+        0.6279
+      ]
+    },
+    {
+      "file": "eval_014.json",
+      "cube_xy_m": [
+        2.5235,
+        0.5162
+      ]
+    },
+    {
+      "file": "eval_015.json",
+      "cube_xy_m": [
+        2.9084,
+        0.5895
+      ]
+    },
+    {
+      "file": "eval_016.json",
+      "cube_xy_m": [
+        2.5353,
+        0.6082
+      ]
+    },
+    {
+      "file": "eval_017.json",
+      "cube_xy_m": [
+        2.6299,
+        0.6355
+      ]
+    },
+    {
+      "file": "eval_018.json",
+      "cube_xy_m": [
+        2.6145,
+        0.5004
+      ]
+    },
+    {
+      "file": "eval_019.json",
+      "cube_xy_m": [
+        2.3014,
+        0.5058
+      ]
+    },
+    {
+      "file": "eval_020.json",
+      "cube_xy_m": [
+        2.764,
+        0.4897
+      ]
+    }
+  ]
+}
