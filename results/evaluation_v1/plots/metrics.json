@@ -1,0 +1,29 @@
+{
+  "baseline": {
+    "cases": 20,
+    "successes": 17,
+    "total_attempts": 20,
+    "mean_checker_time_s": 14.213552042251104
+  },
+  "retry": {
+    "cases": 20,
+    "successes": 20,
+    "total_attempts": 29,
+    "mean_checker_time_s": 18.984450834500603
+  },
+  "recovered_cases": [
+    "eval_004",
+    "eval_005",
+    "eval_019"
+  ],
+  "regressed_cases": [],
+  "successes_by_budget": {
+    "1": 17,
+    "2": 17,
+    "3": 18,
+    "4": 19,
+    "5": 20
+  },
+  "source_baseline": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/outputs/evaluation_baseline/20261123_162431_761015/summary.csv",
+  "source_retry": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/outputs/evaluation_retry/20261123_162928_127501/summary.csv"
+}

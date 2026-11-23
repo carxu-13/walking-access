@@ -93,7 +93,28 @@ The supplied baseline attempt records confirm placement success, retreat failure
 
 The common destination suggests a placement/working-stance/retreat interaction worth investigating. The available records do not establish the mechanical cause of the drift, or prove that this destination always fails. Do not attribute it to a collision without inspecting contact and trajectory evidence.
 
-The retry summaries confirm successful accepted attempts and displacement values. Full retry histories have not yet been reviewed, so intermediate rejection reasons and accepted destination coordinates are not asserted here.
+The full retry histories confirm that all three recovered cases ultimately selected destination **[2.27, 1.02] m**. Each accepted attempt passed placement, retreat, and both final route checks.
+
+### Retry sequence
+
+| Case | Attempt | Destination (m) | Outcome |
+| --- | ---: | --- | --- |
+| eval_004 | 1 | [2.27, 0.27] | Placement passed; base retreat drift exceeded tolerance |
+| eval_004 | 2 | [2.52, 0.27] | Placement passed; base retreat drift exceeded tolerance |
+| eval_004 | 3 | [2.27, 1.02] | Complete task passed |
+| eval_005 | 1 | [2.27, 0.27] | Placement passed; base retreat drift exceeded tolerance |
+| eval_005 | 2 | [2.02, 0.27] | IK did not find an accurate pose solution |
+| eval_005 | 3 | [2.52, 0.27] | Placement IK rejected a transport waypoint |
+| eval_005 | 4 | [2.27, 1.02] | Complete task passed |
+| eval_019 | 1 | [2.27, 0.27] | Placement passed; base retreat drift exceeded tolerance |
+| eval_019 | 2 | [2.52, 0.27] | Placement IK rejected a lowering waypoint |
+| eval_019 | 3 | [2.02, 0.27] | IK did not find an accurate pose solution |
+| eval_019 | 4 | [2.27, 0.02] | Tracking stalled with furniture contact |
+| eval_019 | 5 | [2.27, 1.02] | Complete task passed |
+
+Across the retry run's nine rejected attempts, four failed the base-retreat drift guard, four failed IK accuracy checks, and one stalled with furniture contact. These are observed failure categories, not proofs of global infeasibility. In particular, the two placement-IK failures report position residuals of 1.46 mm and 1.41 mm: rejection reflects the configured solver acceptance criteria, not evidence that the destinations are fundamentally unreachable. The generic IK message saying “no motion sent” refers to the failed command; it does not establish that the entire attempt contained no earlier motion.
+
+No contact pair is given in the supplied attempt summary, so the furniture-contact failure is not attributed to a specific robot link or obstacle. The shared successful destination is an outcome of search in these scenes, not a location to hardcode for future scenes.
 
 ## Observed success by attempt budget
 
@@ -121,7 +142,7 @@ There is one recorded run per method per scene. No claim of statistical signific
 
 1. Verify matching per-case input hashes in both `run_config.json` files and record the code commit used. The evaluator hash alone does not cover controller or planner changes.
 2. Archive both complete raw result directories and commit the compact summaries, these notes, and scene inputs.
-3. Inspect retry `attempts.json` for eval_004, eval_005, and eval_019 to document candidate destinations and all rejection reasons.
+3. Preserve the reviewed retry histories for eval_004, eval_005, and eval_019 alongside the comparison. If investigating causes, inspect detailed relocation reports and contact/trajectory evidence without altering this completed evaluation.
 4. Use the existing attempt records to prepare success-versus-budget and timing comparisons. Avoid unnecessary reruns just to reproduce already saved metrics.
 5. If improving retreat behavior using these failures, label subsequent results as tuned on evaluation_v1 and create a separate evaluation set for the revised system.
 
@@ -129,6 +150,6 @@ There is one recorded run per method per scene. No claim of statistical signific
 
 - Aggregate statistics: calculated from the two supplied 20-row summary CSVs.
 - Baseline failure details: confirmed by supplied baseline `attempts.json` records for eval_004, eval_005, and eval_019.
-- Retry intermediate histories: pending review.
+- Retry intermediate histories: reviewed from the supplied complete records for eval_004, eval_005, and eval_019; destinations and failure categories recorded above.
 - Cross-run scene hash comparison: pending verification.
 - Exact Git commit and uncommitted changes at execution: not supplied.
