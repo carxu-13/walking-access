@@ -73,7 +73,9 @@ def test_rejected_candidate_tries_next_without_mutating_scene():
         calls.append(copy.deepcopy(action))
         candidate_scene['movable'].clear()
         action['object_id'] = 'mutated callback copy'
-        return {'feasible': len(calls) > 1, 'reason': 'test callback'}
+        return {'status': 'feasible' if len(calls) > 1 else 'infeasible',
+                'reason': 'synthetic test callback', 'check_time_s': 0.0,
+                'predicted_robot': copy.deepcopy(scene['robot'])}
     result = plan_one_move(scene, feasibility_check=check)
     assert calls[0] == original
     assert len(calls) == 2
@@ -83,7 +85,9 @@ def test_rejected_candidate_tries_next_without_mutating_scene():
 
 def test_all_candidates_rejected():
     result = plan_one_move(make_layout('initial'),
-                           feasibility_check=lambda scene, action: {'feasible': False})
+                           feasibility_check=lambda scene, action: {
+                               'status': 'infeasible', 'reason': 'synthetic rejection',
+                               'check_time_s': 0.0, 'predicted_robot': None})
     assert result['status'] == 'no_plan_passed_feasibility_check'
     assert result['actions'] == []
     assert result['diagnostics']['feasibility_checks']

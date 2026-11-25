@@ -39,7 +39,7 @@ def test_baseline_remains_unchanged_and_checker_changes_selection():
 
 def test_unknown_checker_is_not_assumed_feasible():
     result=plan(make_layout('initial'),max_moves=1,feasibility_checker=unknown_checker)
-    assert result['status']=='no_plan_within_candidates_and_depth'
+    assert result['status']=='feasibility_unknown'
     assert result['diagnostics']['feasibility_unknown'] > 0
 
 
@@ -80,7 +80,7 @@ def test_timeout_is_unknown_and_malformed_result_fails_loudly():
     def timeout(state,action):
         raise TimeoutError('synthetic timeout')
     result=plan(make_layout('initial'),max_moves=1,feasibility_checker=timeout)
-    assert result['status']=='no_plan_within_candidates_and_depth'
+    assert result['status']=='feasibility_unknown'
     assert result['diagnostics']['feasibility_unknown']>0
     with pytest.raises(ValueError,match='status'):
         plan(make_layout('initial'),max_moves=1,feasibility_checker=lambda s,a:{'status':'maybe'})

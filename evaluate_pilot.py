@@ -14,7 +14,8 @@ import subprocess
 import sys
 import time
 from fetch_feasibility import checker_result, supported_action, SCOPE, GRASP, APPROACH
-from feasibility import apply_predicted_robot_state
+from feasibility import apply_predicted_robot_state, normalize_feasibility
+from preflight import check_preflight
 
 from accessibility import check_routes
 from planner import plan as make_plan
@@ -90,6 +91,7 @@ class ExecutionInfrastructureError(RuntimeError):
 
 def run_candidate(scene, action, folder, timeout, gif=False):
     """One fresh process per candidate; never continue from a failed rollout."""
+    started = time.perf_counter()
     folder.mkdir(parents=True, exist_ok=False)
     scene_path, plan_path = folder/'scene.json', folder/'plan.json'
     scene_path.write_text(json.dumps(scene, indent=2))
@@ -146,6 +148,7 @@ def run_candidate(scene, action, folder, timeout, gif=False):
         record.update(execution_status='completed', reason='Verified placement, retreat, and measured routes')
     elif not record['reason']:
         record['reason'] = result.get('error') or 'Execution did not satisfy all success checks'
+    record['wall_time_s'] = time.perf_counter() - started
     (folder/'attempt.json').write_text(json.dumps(record, indent=2))
     return record
 
@@ -153,6 +156,10 @@ def run_candidate(scene, action, folder, timeout, gif=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--execute', action='store_true')
+    parser.add_argument('--independent-final-execution', action='store_true',
+                        help='Always evaluate the selected plan in a NEW process/reset, separate from feasibility selection rollouts')
+    parser.add_argument('--preflight', action='store_true',
+                        help='Run cheap existing base stance/retreat geometry before full simulation (not articulated collision checking)')
     parser.add_argument('--max-moves', type=int, choices=(0, 1, 2), default=2, help='Maximum relocations allowed during planning (default: 2)',)
     parser.add_argument('--retry-candidates', action='store_true',
                         help='Use one-move rollout checks to reject candidates and try alternatives')
@@ -170,6 +177,10 @@ def main():
             'Execution currently supports one-move plans only. '
             'Use --execute --max-moves 1, or omit --execute for two-move planning.'
         )
+    if args.independent_final_execution and not args.execute:
+        parser.error('--independent-final-execution requires --execute --max-moves 1')
+    if args.preflight and (not args.execute or not args.retry_candidates):
+        parser.error('--preflight requires --execute --max-moves 1 --retry-candidates')
     if args.retry_candidates and not args.execute:
         parser.error('--retry-candidates requires --execute --max-moves 1')
     if not math.isfinite(args.timeout) or args.timeout <= 0 or args.max_attempts < 1:
@@ -188,12 +199,25 @@ def main():
     root = args.output_root / datetime.now().strftime('%Y%m%d_%H%M%S_%f')
     root.mkdir(parents=True)
     # Record inputs before execution. Every case also gets its own scene.json.
+    def version_info():
+        try:
+            sha = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=Path(__file__).parent,
+                                 capture_output=True, text=True, timeout=3, check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            sha = None
+        tracked = ['planner.py', 'room_env.py', 'fetch_feasibility.py',
+                   'preflight.py', 'evaluate_pilot.py', 'accessibility.py', 'placements.py']
+        return {'git_commit': sha, 'source_sha256': {f: hashlib.sha256(
+            Path(__file__).with_name(f).read_bytes()).hexdigest()
+            for f in tracked if Path(__file__).with_name(f).exists()}}
     config = {
         'scene_dir': str(args.scene_dir.resolve()) if args.scene_dir else None,
         'cases': [name for name, _ in cases],
         'source_files': {name: sources[name] for name, _ in cases if name in sources},
         'execute': args.execute, 'max_moves': args.max_moves,
         'retry_candidates': args.retry_candidates, 'max_attempts': args.max_attempts,
+        'independent_final_execution': args.independent_final_execution,
+        'preflight': args.preflight, 'version': version_info(),
         'timeout_s': args.timeout, 'gif': args.gif,
         'python_executable': sys.executable, 'python_version': sys.version,
         'evaluator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -209,13 +233,28 @@ def main():
         baseline = make_plan(scene, max_moves=args.max_moves)
         (folder/'geometry_plan.json').write_text(json.dumps(baseline, indent=2))
         attempts = []
+        preflights = []
 
         def evaluate(candidate_scene, action):
             number = len(attempts)+1
             print(f'Executing {name}, candidate {number}: {action["destination_xy_m"]}', flush=True)
             started = time.perf_counter()
             supported, reason = supported_action(candidate_scene, action)
-            if supported:
+            if supported and args.preflight:
+                screen = check_preflight(candidate_scene, action)
+                preflights.append({'action': action, **screen})
+                if screen['status'] != 'passed':
+                    attempt = dict(action=action, feasible=False,
+                        infrastructure_error=screen['status'] == 'unknown',
+                        execution_status='preflight_' + screen['status'],
+                        reason=('No nearby stance passed preflight: ' + screen['reason']
+                                if screen['status'] == 'rejected' else screen['reason']),
+                        result_file='', placement_success=False, retreat_success=False,
+                        requested_after='', protected_after='', wall_time_s=0.0)
+                else:
+                    attempt = run_candidate(candidate_scene, action, folder/'attempts'/f'{number:03d}',
+                                            args.timeout, args.gif)
+            elif supported:
                 attempt = run_candidate(candidate_scene, action, folder/'attempts'/f'{number:03d}',
                                         args.timeout, args.gif)
             else:
@@ -224,6 +263,9 @@ def main():
                     placement_success=False, retreat_success=False,
                     requested_after='', protected_after='')
             checked = checker_result(attempt, time.perf_counter()-started)
+            if attempt['execution_status'] == 'preflight_rejected':
+                checked = normalize_feasibility(dict(status='infeasible', reason=attempt['reason'],
+                    check_time_s=time.perf_counter()-started, predicted_robot=None))
             attempt.update(checker_result=checked, check_scope=SCOPE,
                            grasp_id=action.get('grasp_id', GRASP),
                            approach_id=action.get('approach_id', APPROACH))
@@ -236,10 +278,21 @@ def main():
             if args.retry_candidates:
                 plan = make_plan(scene, max_moves=1, feasibility_checker=evaluate,
                                  max_feasibility_checks=args.max_attempts, stop_on_unknown=True)
-            else:
+            elif not args.independent_final_execution:
+                # Legacy evaluation: the baseline selection is geometric, so it
+                # does not need a feasibility rollout before the final trial.
                 evaluate(scene, baseline['actions'][0])
 
         (folder/'plan.json').write_text(json.dumps(plan, indent=2))
+        (folder/'preflights.json').write_text(json.dumps(preflights, indent=2))
+        final_attempt = None
+        # A checker rollout may SELECT an action, but must not itself count as
+        # independent post-selection execution. Run from a new reset/process.
+        if args.execute and args.independent_final_execution and plan['status'] == 'success' and plan['actions']:
+            final_attempt = run_candidate(scene, plan['actions'][0], folder/'independent_final',
+                                          args.timeout, args.gif)
+            (folder/'independent_final.json').write_text(json.dumps(final_attempt, indent=2))
+
         row = dict(case=name, mode=('simulation_retry' if args.retry_candidates else
                               'simulation_single' if args.execute else 'geometry_baseline'),
                    planner_status=plan['status'], requested_before=initial['requested'],
@@ -287,6 +340,31 @@ def main():
                        requested_after=initial['requested'], protected_after=initial['protected'])
         elif not plan['actions']:
             row.update(execution_status='no_execution_plan', overall_success='')
+        row['preflight_time_s'] = sum(p['duration_s'] for p in preflights)
+        row['preflight_passed'] = sum(p['status']=='passed' for p in preflights)
+        row['preflight_rejected'] = sum(p['status']=='rejected' for p in preflights)
+        row['preflight_unknown'] = sum(p['status']=='unknown' for p in preflights)
+        row['simulation_rollout_count'] = sum('wall_time_s' in a and a['wall_time_s'] > 0 for a in attempts)
+        row['simulation_rollout_time_s'] = sum(a.get('wall_time_s', 0) for a in attempts)
+        row['planning_time_s'] = plan.get('diagnostics', {}).get('planning_time_s', '')
+        row['selection_success'] = row['overall_success']
+        row['final_execution_status'] = ''
+        row['final_success'] = ''
+        row['final_result_file'] = ''
+        row['final_execution_time_s'] = ''
+        if args.independent_final_execution:
+            if final_attempt is not None:
+                row['final_execution_status'] = final_attempt['execution_status']
+                row['final_success'] = final_attempt['feasible']
+                row['final_result_file'] = final_attempt['result_file']
+                row['final_execution_time_s'] = final_attempt['wall_time_s']
+            elif plan['status'] == 'success' and not plan['actions']:
+                row['final_execution_status'] = 'no_move_needed'
+                row['final_success'] = all(initial.values())
+                row['final_execution_time_s'] = 0.0
+            else:
+                row['final_execution_status'] = 'no_executable_plan'
+                row['final_success'] = False
         rows.append(row)
         save_summary(root, rows)
         print(name, row['planner_status'], row['execution_status'], flush=True)
