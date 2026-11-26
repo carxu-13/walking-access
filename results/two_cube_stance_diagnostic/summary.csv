@@ -1,0 +1,5 @@
+case,original_status,south_status,shift_x_cm,shift_y_cm,failed_step,reason,source_run
+heldout_02,execution_failed,success,0.0,-5.0,,,outputs/stance_diagnostic_south/20261126_102806/heldout_02/20261126_102808_174486
+heldout_06,execution_failed,execution_failed,0.0,-5.0,1,"rejected: Placement IK failed during lower at [2.769999   0.269999   0.05087499]: 1.47 mm, 0.0038 rad",outputs/stance_diagnostic_south/20261126_102937/heldout_06/20261126_102938_279424
+heldout_07,execution_failed,execution_failed,0.0,0.0,1,"rejected: Placement IK failed during lower at [2.76999901 0.269999   0.06428124]: 1.21 mm, 0.0032 rad",outputs/stance_diagnostic_south/20261126_102937/heldout_07/20261126_102945_499735
+heldout_08,success,success,0.0,-5.0,,,outputs/stance_diagnostic_south/20261126_102937/heldout_08/20261126_102952_815011

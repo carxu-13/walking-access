@@ -1,0 +1,11 @@
+case,one_move_status,two_move_status,qualifies,execution,requested_after_first,protected_after_first,requested_final,protected_final,verified,reason
+heldout_01,no_plan_within_candidates_and_depth,success,True,verified,False,True,True,True,True,
+heldout_02,no_plan_within_candidates_and_depth,success,True,failed,,,,,False,"rejected: Placement IK failed during lower at [2.76999899 0.269999   0.04965626]: 1.20 mm, 0.0031 rad"
+heldout_03,no_plan_within_candidates_and_depth,success,True,verified,False,True,True,True,True,
+heldout_04,no_plan_within_candidates_and_depth,success,True,verified,False,True,True,True,True,
+heldout_05,no_plan_within_candidates_and_depth,success,True,verified,False,True,True,True,True,
+heldout_06,no_plan_within_candidates_and_depth,success,True,failed,,,,,False,"rejected: Placement IK failed during lower at [2.76999901 0.269999   0.07037499]: 1.01 mm, 0.0027 rad"
+heldout_07,no_plan_within_candidates_and_depth,success,True,failed,,,,,False,"rejected: Placement IK failed during lower at [2.76999901 0.269999   0.06428124]: 1.21 mm, 0.0032 rad"
+heldout_08,no_plan_within_candidates_and_depth,success,True,verified,False,True,True,True,True,
+heldout_09,no_plan_within_candidates_and_depth,success,True,verified,False,True,True,True,True,
+heldout_10,no_plan_within_candidates_and_depth,success,True,verified,False,True,True,True,True,

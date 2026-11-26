@@ -225,7 +225,16 @@ def configure_working_stance(scene, destination_xy, check_retreat=False):
     center = np.clip(proposed, lower, upper)
     offsets = [(dx, dy) for dx in (0., -.05, .05, -.10, .10, -.15, .15)
                for dy in np.arange(-.35, .351, .025)]
-    offsets.sort(key=lambda d: (round(d[0]**2+d[1]**2, 10), abs(d[0]), d[1]))
+    import os
+
+    preferred_dx = 0.05 if os.environ.get("FETCH_TEST_FORWARD_STANCE") == "1" else 0.0
+    preferred_dy = -0.05 if os.environ.get("FETCH_TEST_SOUTH_STANCE") == "1" else 0.0
+
+    offsets.sort(key=lambda d: (
+        round((d[0] - preferred_dx)**2 + (d[1] - preferred_dy)**2, 10),
+        abs(d[0]),
+        d[1],
+    ))
     rejected = []
     for dx, dy in offsets:
         stance = center + [dx, dy]

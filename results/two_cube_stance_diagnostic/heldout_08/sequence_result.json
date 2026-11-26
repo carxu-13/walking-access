@@ -1,0 +1,1424 @@
+{
+  "status": "success",
+  "success": true,
+  "steps": [
+    {
+      "action": {
+        "object_id": "cube",
+        "destination_id": "cube@2.770,0.270",
+        "destination_xy_m": [
+          2.769999,
+          0.269999
+        ]
+      },
+      "observed_routes": {
+        "requested": false,
+        "protected": true
+      }
+    },
+    {
+      "action": {
+        "object_id": "cube2",
+        "destination_id": "cube2@2.670,0.270",
+        "destination_xy_m": [
+          2.669999,
+          0.269999
+        ]
+      },
+      "observed_routes": {
+        "requested": true,
+        "protected": true
+      }
+    }
+  ],
+  "observed_scene": {
+    "scene_id": "heldout_08",
+    "layout": "initial",
+    "units": "m",
+    "coordinate_frame": "world: +z up; dimensions are full lengths",
+    "bounds_xy_m": [
+      [
+        0,
+        0
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "grid_m": 0.05,
+    "walking_width_m": 0.7,
+    "fixed": [
+      {
+        "id": "bed",
+        "center_m": [
+          3,
+          1.95,
+          0.25
+        ],
+        "size_m": [
+          2,
+          1.7,
+          0.5
+        ],
+        "yaw_rad": 0,
+        "color": "bed"
+      },
+      {
+        "id": "east_wall",
+        "center_m": [
+          4.05,
+          2,
+          0.075
+        ],
+        "size_m": [
+          0.1,
+          4.2,
+          0.15
+        ],
+        "yaw_rad": 0,
+        "color": "wall"
+      },
+      {
+        "id": "south_wall",
+        "center_m": [
+          2,
+          -0.05,
+          0.075
+        ],
+        "size_m": [
+          4,
+          0.1,
+          0.15
+        ],
+        "yaw_rad": 0,
+        "color": "wall"
+      },
+      {
+        "id": "north_wall",
+        "center_m": [
+          2,
+          4.05,
+          0.075
+        ],
+        "size_m": [
+          4,
+          0.1,
+          0.15
+        ],
+        "yaw_rad": 0,
+        "color": "wall"
+      },
+      {
+        "id": "west_south",
+        "center_m": [
+          -0.05,
+          0.75,
+          0.075
+        ],
+        "size_m": [
+          0.1,
+          1.5,
+          0.15
+        ],
+        "yaw_rad": 0,
+        "color": "wall"
+      },
+      {
+        "id": "west_north",
+        "center_m": [
+          -0.05,
+          3.25,
+          0.075
+        ],
+        "size_m": [
+          0.1,
+          1.5,
+          0.15
+        ],
+        "yaw_rad": 0,
+        "color": "wall"
+      }
+    ],
+    "movable": [
+      {
+        "id": "cube",
+        "center_m": [
+          2.7695329189300537,
+          0.27033042907714844,
+          0.01999991200864315
+        ],
+        "size_m": [
+          0.040419271250575546,
+          0.040419605323731955,
+          0.04000071760136052
+        ],
+        "yaw_rad": 0,
+        "color": "cube",
+        "observed_pose": [
+          2.7695329189300537,
+          0.27033042907714844,
+          0.01999991200864315,
+          0.9999861717224121,
+          6.538622528751148e-06,
+          -2.4097755613183836e-06,
+          0.005266334395855665
+        ],
+        "linear_velocity_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "angular_velocity_rad_s": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cube2",
+        "center_m": [
+          2.6697099208831787,
+          0.27032047510147095,
+          0.019999917596578598
+        ],
+        "size_m": [
+          0.04053263227897333,
+          0.04053298042956157,
+          0.040000731454074415
+        ],
+        "yaw_rad": 0,
+        "color": "cube",
+        "observed_pose": [
+          2.6697099208831787,
+          0.27032047510147095,
+          0.019999917596578598,
+          0.9999775290489197,
+          6.7027663135377225e-06,
+          -2.4118614874168998e-06,
+          0.006700598169118166
+        ],
+        "linear_velocity_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "angular_velocity_rad_s": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "robot": {
+      "id": "fetch",
+      "root_xyz_m": [
+        0.843159556388855,
+        0.4373242259025574,
+        0.0
+      ],
+      "yaw_rad": 0,
+      "footprint_size_m": [
+        0.750038355588913,
+        0.750038355588913
+      ],
+      "footprint_model": "assumed parked-base box; pilot geometry only",
+      "measured_yaw_rad": -5.114078517270096e-05,
+      "joint_names": [
+        "root_x_axis_joint",
+        "root_y_axis_joint",
+        "root_z_rotation_joint",
+        "torso_lift_joint",
+        "head_pan_joint",
+        "shoulder_pan_joint",
+        "head_tilt_joint",
+        "shoulder_lift_joint",
+        "upperarm_roll_joint",
+        "elbow_flex_joint",
+        "forearm_roll_joint",
+        "wrist_flex_joint",
+        "wrist_roll_joint",
+        "r_gripper_finger_joint",
+        "l_gripper_finger_joint"
+      ],
+      "qpos": [
+        -1.3058398962020874,
+        0.0003247309068683535,
+        -5.1241586334072053e-05,
+        0.004994762130081654,
+        -2.2554328182877725e-08,
+        0.24086062610149384,
+        0.5619989037513733,
+        0.4762614667415619,
+        -1.111132264137268,
+        1.3306546211242676,
+        1.9861232042312622,
+        1.0564297437667847,
+        -1.3139513731002808,
+        0.04999985918402672,
+        0.0499999076128006
+      ],
+      "qvel": [
+        1.0243840051771258e-06,
+        2.946451104435255e-06,
+        1.564603508086293e-06,
+        1.6936586689553224e-05,
+        -1.940695426583261e-07,
+        -2.4766370643192204e-07,
+        1.7642010789131746e-05,
+        -4.015529702883214e-05,
+        -5.6575288908788934e-05,
+        -5.110500569571741e-05,
+        6.805800512665883e-05,
+        -1.9253831851528957e-05,
+        -3.9819852304390224e-08,
+        1.3697310805582674e-06,
+        1.297076551054488e-06
+      ]
+    },
+    "candidates_xy_m": {
+      "side_storage": [
+        1.3,
+        1.9
+      ],
+      "north_lane": [
+        2.65,
+        3.4
+      ]
+    },
+    "routes": {
+      "requested": {
+        "id": "bedside_to_door",
+        "start_xy_m": [
+          3.5,
+          0.55
+        ],
+        "goal_xy_m": [
+          0.4,
+          2.0
+        ]
+      },
+      "protected": {
+        "id": "north_side_to_door",
+        "start_xy_m": [
+          3.5,
+          3.4
+        ],
+        "goal_xy_m": [
+          0.4,
+          2.0
+        ]
+      }
+    },
+    "placement_regions": [
+      {
+        "id": "storage_cube",
+        "object_ids": [
+          "cube"
+        ],
+        "bounds_xy_m": [
+          [
+            2.749999,
+            0.249999
+          ],
+          [
+            2.790001,
+            0.290001
+          ]
+        ]
+      },
+      {
+        "id": "storage_cube2",
+        "object_ids": [
+          "cube2"
+        ],
+        "bounds_xy_m": [
+          [
+            2.6499989999999998,
+            0.249999
+          ],
+          [
+            2.690001,
+            0.290001
+          ]
+        ]
+      }
+    ],
+    "planner_parked_robot": {
+      "id": "fetch",
+      "root_xyz_m": [
+        0.65,
+        3.45,
+        0
+      ],
+      "yaw_rad": 0,
+      "footprint_size_m": [
+        0.75,
+        0.75
+      ],
+      "footprint_model": "assumed parked-base box; pilot geometry only"
+    },
+    "working_stance_preflight": {
+      "proposed_xy_m": [
+        2.1989995,
+        0.4869995
+      ],
+      "selected_xy_m": [
+        2.1489995000000004,
+        0.43699950000000026
+      ],
+      "boundary_margin_m": 0.035,
+      "scope": "base footprint geometry",
+      "rejected_stances": 4
+    }
+  },
+  "actions_observed": [
+    {
+      "action": {
+        "object_id": "cube",
+        "destination_id": "cube@2.770,0.270",
+        "destination_xy_m": [
+          2.769999,
+          0.269999
+        ]
+      },
+      "index": 1,
+      "success": true,
+      "observed_scene": {
+        "scene_id": "heldout_08",
+        "layout": "initial",
+        "units": "m",
+        "coordinate_frame": "world: +z up; dimensions are full lengths",
+        "bounds_xy_m": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "grid_m": 0.05,
+        "walking_width_m": 0.7,
+        "fixed": [
+          {
+            "id": "bed",
+            "center_m": [
+              3,
+              1.95,
+              0.25
+            ],
+            "size_m": [
+              2,
+              1.7,
+              0.5
+            ],
+            "yaw_rad": 0,
+            "color": "bed"
+          },
+          {
+            "id": "east_wall",
+            "center_m": [
+              4.05,
+              2,
+              0.075
+            ],
+            "size_m": [
+              0.1,
+              4.2,
+              0.15
+            ],
+            "yaw_rad": 0,
+            "color": "wall"
+          },
+          {
+            "id": "south_wall",
+            "center_m": [
+              2,
+              -0.05,
+              0.075
+            ],
+            "size_m": [
+              4,
+              0.1,
+              0.15
+            ],
+            "yaw_rad": 0,
+            "color": "wall"
+          },
+          {
+            "id": "north_wall",
+            "center_m": [
+              2,
+              4.05,
+              0.075
+            ],
+            "size_m": [
+              4,
+              0.1,
+              0.15
+            ],
+            "yaw_rad": 0,
+            "color": "wall"
+          },
+          {
+            "id": "west_south",
+            "center_m": [
+              -0.05,
+              0.75,
+              0.075
+            ],
+            "size_m": [
+              0.1,
+              1.5,
+              0.15
+            ],
+            "yaw_rad": 0,
+            "color": "wall"
+          },
+          {
+            "id": "west_north",
+            "center_m": [
+              -0.05,
+              3.25,
+              0.075
+            ],
+            "size_m": [
+              0.1,
+              1.5,
+              0.15
+            ],
+            "yaw_rad": 0,
+            "color": "wall"
+          }
+        ],
+        "movable": [
+          {
+            "id": "cube",
+            "center_m": [
+              2.7695329189300537,
+              0.27033042907714844,
+              0.01999991200864315
+            ],
+            "size_m": [
+              0.040419271250575546,
+              0.040419605323731955,
+              0.04000071760136052
+            ],
+            "yaw_rad": 0,
+            "color": "cube",
+            "observed_pose": [
+              2.7695329189300537,
+              0.27033042907714844,
+              0.01999991200864315,
+              0.9999861717224121,
+              6.538622528751148e-06,
+              -2.4097755613183836e-06,
+              0.005266334395855665
+            ],
+            "linear_velocity_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "angular_velocity_rad_s": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "cube2",
+            "center_m": [
+              2.7119996547698975,
+              0.547999382019043,
+              0.01999991200864315
+            ],
+            "size_m": [
+              0.04000019096522806,
+              0.04000056536509078,
+              0.04000072988930697
+            ],
+            "yaw_rad": 0,
+            "color": "cube",
+            "observed_pose": [
+              2.7119996547698975,
+              0.547999382019043,
+              0.01999991200864315,
+              1.0,
+              6.901821507199202e-06,
+              -2.221794147772016e-06,
+              1.652570063015446e-07
+            ],
+            "linear_velocity_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "angular_velocity_rad_s": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "robot": {
+          "id": "fetch",
+          "root_xyz_m": [
+            2.1489994525909424,
+            0.43699949979782104,
+            0.0
+          ],
+          "yaw_rad": 0,
+          "footprint_size_m": [
+            0.7500000670552254,
+            0.7500000670552254
+          ],
+          "footprint_model": "assumed parked-base box; pilot geometry only",
+          "measured_yaw_rad": 8.94069671630857e-08,
+          "joint_names": [
+            "root_x_axis_joint",
+            "root_y_axis_joint",
+            "root_z_rotation_joint",
+            "torso_lift_joint",
+            "head_pan_joint",
+            "shoulder_pan_joint",
+            "head_tilt_joint",
+            "shoulder_lift_joint",
+            "upperarm_roll_joint",
+            "elbow_flex_joint",
+            "forearm_roll_joint",
+            "wrist_flex_joint",
+            "wrist_roll_joint",
+            "r_gripper_finger_joint",
+            "l_gripper_finger_joint"
+          ],
+          "qpos": [
+            -4.684259091725096e-10,
+            1.2244845415398942e-10,
+            4.09353037578164e-11,
+            0.004994640126824379,
+            -5.056861596131057e-10,
+            0.05367214232683182,
+            0.5620008707046509,
+            0.28785693645477295,
+            -0.849746584892273,
+            0.971588134765625,
+            1.4018830060958862,
+            0.8190743327140808,
+            -0.9602913856506348,
+            0.0499999038875103,
+            0.04999993368983269
+          ],
+          "qvel": [
+            -9.021399627329174e-09,
+            -5.10141373588624e-11,
+            -6.240571170934572e-09,
+            4.038170118292328e-06,
+            6.4166130187004455e-09,
+            -1.1411400464567123e-06,
+            -8.595274266554043e-06,
+            1.4221325727703515e-05,
+            1.4247260878619272e-05,
+            1.4000371493239072e-06,
+            3.584884325391613e-05,
+            -1.83536067197565e-05,
+            5.572628651862033e-07,
+            1.0536185754972394e-06,
+            5.746054512201226e-07
+          ]
+        },
+        "candidates_xy_m": {
+          "side_storage": [
+            1.3,
+            1.9
+          ],
+          "north_lane": [
+            2.65,
+            3.4
+          ]
+        },
+        "routes": {
+          "requested": {
+            "id": "bedside_to_door",
+            "start_xy_m": [
+              3.5,
+              0.55
+            ],
+            "goal_xy_m": [
+              0.4,
+              2.0
+            ]
+          },
+          "protected": {
+            "id": "north_side_to_door",
+            "start_xy_m": [
+              3.5,
+              3.4
+            ],
+            "goal_xy_m": [
+              0.4,
+              2.0
+            ]
+          }
+        },
+        "placement_regions": [
+          {
+            "id": "storage_cube",
+            "object_ids": [
+              "cube"
+            ],
+            "bounds_xy_m": [
+              [
+                2.749999,
+                0.249999
+              ],
+              [
+                2.790001,
+                0.290001
+              ]
+            ]
+          },
+          {
+            "id": "storage_cube2",
+            "object_ids": [
+              "cube2"
+            ],
+            "bounds_xy_m": [
+              [
+                2.6499989999999998,
+                0.249999
+              ],
+              [
+                2.690001,
+                0.290001
+              ]
+            ]
+          }
+        ],
+        "planner_parked_robot": {
+          "id": "fetch",
+          "root_xyz_m": [
+            0.65,
+            3.45,
+            0
+          ],
+          "yaw_rad": 0,
+          "footprint_size_m": [
+            0.75,
+            0.75
+          ],
+          "footprint_model": "assumed parked-base box; pilot geometry only"
+        },
+        "working_stance_preflight": {
+          "proposed_xy_m": [
+            2.1989995,
+            0.4869995
+          ],
+          "selected_xy_m": [
+            2.1489995000000004,
+            0.43699950000000026
+          ],
+          "boundary_margin_m": 0.035,
+          "scope": "base footprint geometry",
+          "rejected_stances": 4
+        }
+      }
+    },
+    {
+      "action": {
+        "object_id": "cube2",
+        "destination_id": "cube2@2.670,0.270",
+        "destination_xy_m": [
+          2.669999,
+          0.269999
+        ]
+      },
+      "index": 2,
+      "success": true,
+      "observed_scene": {
+        "scene_id": "heldout_08",
+        "layout": "initial",
+        "units": "m",
+        "coordinate_frame": "world: +z up; dimensions are full lengths",
+        "bounds_xy_m": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "grid_m": 0.05,
+        "walking_width_m": 0.7,
+        "fixed": [
+          {
+            "id": "bed",
+            "center_m": [
+              3,
+              1.95,
+              0.25
+            ],
+            "size_m": [
+              2,
+              1.7,
+              0.5
+            ],
+            "yaw_rad": 0,
+            "color": "bed"
+          },
+          {
+            "id": "east_wall",
+            "center_m": [
+              4.05,
+              2,
+              0.075
+            ],
+            "size_m": [
+              0.1,
+              4.2,
+              0.15
+            ],
+            "yaw_rad": 0,
+            "color": "wall"
+          },
+          {
+            "id": "south_wall",
+            "center_m": [
+              2,
+              -0.05,
+              0.075
+            ],
+            "size_m": [
+              4,
+              0.1,
+              0.15
+            ],
+            "yaw_rad": 0,
+            "color": "wall"
+          },
+          {
+            "id": "north_wall",
+            "center_m": [
+              2,
+              4.05,
+              0.075
+            ],
+            "size_m": [
+              4,
+              0.1,
+              0.15
+            ],
+            "yaw_rad": 0,
+            "color": "wall"
+          },
+          {
+            "id": "west_south",
+            "center_m": [
+              -0.05,
+              0.75,
+              0.075
+            ],
+            "size_m": [
+              0.1,
+              1.5,
+              0.15
+            ],
+            "yaw_rad": 0,
+            "color": "wall"
+          },
+          {
+            "id": "west_north",
+            "center_m": [
+              -0.05,
+              3.25,
+              0.075
+            ],
+            "size_m": [
+              0.1,
+              1.5,
+              0.15
+            ],
+            "yaw_rad": 0,
+            "color": "wall"
+          }
+        ],
+        "movable": [
+          {
+            "id": "cube",
+            "center_m": [
+              2.7695329189300537,
+              0.27033042907714844,
+              0.01999991200864315
+            ],
+            "size_m": [
+              0.040419271250575546,
+              0.040419605323731955,
+              0.04000071760136052
+            ],
+            "yaw_rad": 0,
+            "color": "cube",
+            "observed_pose": [
+              2.7695329189300537,
+              0.27033042907714844,
+              0.01999991200864315,
+              0.9999861717224121,
+              6.538622528751148e-06,
+              -2.4097755613183836e-06,
+              0.005266334395855665
+            ],
+            "linear_velocity_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "angular_velocity_rad_s": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "cube2",
+            "center_m": [
+              2.6697099208831787,
+              0.27032047510147095,
+              0.019999917596578598
+            ],
+            "size_m": [
+              0.04053263227897333,
+              0.04053298042956157,
+              0.040000731454074415
+            ],
+            "yaw_rad": 0,
+            "color": "cube",
+            "observed_pose": [
+              2.6697099208831787,
+              0.27032047510147095,
+              0.019999917596578598,
+              0.9999775290489197,
+              6.7027663135377225e-06,
+              -2.4118614874168998e-06,
+              0.006700598169118166
+            ],
+            "linear_velocity_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "angular_velocity_rad_s": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "robot": {
+          "id": "fetch",
+          "root_xyz_m": [
+            0.843159556388855,
+            0.4373242259025574,
+            0.0
+          ],
+          "yaw_rad": 0,
+          "footprint_size_m": [
+            0.750038355588913,
+            0.750038355588913
+          ],
+          "footprint_model": "assumed parked-base box; pilot geometry only",
+          "measured_yaw_rad": -5.114078517270096e-05,
+          "joint_names": [
+            "root_x_axis_joint",
+            "root_y_axis_joint",
+            "root_z_rotation_joint",
+            "torso_lift_joint",
+            "head_pan_joint",
+            "shoulder_pan_joint",
+            "head_tilt_joint",
+            "shoulder_lift_joint",
+            "upperarm_roll_joint",
+            "elbow_flex_joint",
+            "forearm_roll_joint",
+            "wrist_flex_joint",
+            "wrist_roll_joint",
+            "r_gripper_finger_joint",
+            "l_gripper_finger_joint"
+          ],
+          "qpos": [
+            -1.3058398962020874,
+            0.0003247309068683535,
+            -5.1241586334072053e-05,
+            0.004994762130081654,
+            -2.2554328182877725e-08,
+            0.24086062610149384,
+            0.5619989037513733,
+            0.4762614667415619,
+            -1.111132264137268,
+            1.3306546211242676,
+            1.9861232042312622,
+            1.0564297437667847,
+            -1.3139513731002808,
+            0.04999985918402672,
+            0.0499999076128006
+          ],
+          "qvel": [
+            1.0243840051771258e-06,
+            2.946451104435255e-06,
+            1.564603508086293e-06,
+            1.6936586689553224e-05,
+            -1.940695426583261e-07,
+            -2.4766370643192204e-07,
+            1.7642010789131746e-05,
+            -4.015529702883214e-05,
+            -5.6575288908788934e-05,
+            -5.110500569571741e-05,
+            6.805800512665883e-05,
+            -1.9253831851528957e-05,
+            -3.9819852304390224e-08,
+            1.3697310805582674e-06,
+            1.297076551054488e-06
+          ]
+        },
+        "candidates_xy_m": {
+          "side_storage": [
+            1.3,
+            1.9
+          ],
+          "north_lane": [
+            2.65,
+            3.4
+          ]
+        },
+        "routes": {
+          "requested": {
+            "id": "bedside_to_door",
+            "start_xy_m": [
+              3.5,
+              0.55
+            ],
+            "goal_xy_m": [
+              0.4,
+              2.0
+            ]
+          },
+          "protected": {
+            "id": "north_side_to_door",
+            "start_xy_m": [
+              3.5,
+              3.4
+            ],
+            "goal_xy_m": [
+              0.4,
+              2.0
+            ]
+          }
+        },
+        "placement_regions": [
+          {
+            "id": "storage_cube",
+            "object_ids": [
+              "cube"
+            ],
+            "bounds_xy_m": [
+              [
+                2.749999,
+                0.249999
+              ],
+              [
+                2.790001,
+                0.290001
+              ]
+            ]
+          },
+          {
+            "id": "storage_cube2",
+            "object_ids": [
+              "cube2"
+            ],
+            "bounds_xy_m": [
+              [
+                2.6499989999999998,
+                0.249999
+              ],
+              [
+                2.690001,
+                0.290001
+              ]
+            ]
+          }
+        ],
+        "planner_parked_robot": {
+          "id": "fetch",
+          "root_xyz_m": [
+            0.65,
+            3.45,
+            0
+          ],
+          "yaw_rad": 0,
+          "footprint_size_m": [
+            0.75,
+            0.75
+          ],
+          "footprint_model": "assumed parked-base box; pilot geometry only"
+        },
+        "working_stance_preflight": {
+          "proposed_xy_m": [
+            2.1989995,
+            0.4869995
+          ],
+          "selected_xy_m": [
+            2.1489995000000004,
+            0.43699950000000026
+          ],
+          "boundary_margin_m": 0.035,
+          "scope": "base footprint geometry",
+          "rejected_stances": 4
+        }
+      }
+    }
+  ],
+  "final_scene": {
+    "scene_id": "heldout_08",
+    "layout": "initial",
+    "units": "m",
+    "coordinate_frame": "world: +z up; dimensions are full lengths",
+    "bounds_xy_m": [
+      [
+        0,
+        0
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "grid_m": 0.05,
+    "walking_width_m": 0.7,
+    "fixed": [
+      {
+        "id": "bed",
+        "center_m": [
+          3,
+          1.95,
+          0.25
+        ],
+        "size_m": [
+          2,
+          1.7,
+          0.5
+        ],
+        "yaw_rad": 0,
+        "color": "bed"
+      },
+      {
+        "id": "east_wall",
+        "center_m": [
+          4.05,
+          2,
+          0.075
+        ],
+        "size_m": [
+          0.1,
+          4.2,
+          0.15
+        ],
+        "yaw_rad": 0,
+        "color": "wall"
+      },
+      {
+        "id": "south_wall",
+        "center_m": [
+          2,
+          -0.05,
+          0.075
+        ],
+        "size_m": [
+          4,
+          0.1,
+          0.15
+        ],
+        "yaw_rad": 0,
+        "color": "wall"
+      },
+      {
+        "id": "north_wall",
+        "center_m": [
+          2,
+          4.05,
+          0.075
+        ],
+        "size_m": [
+          4,
+          0.1,
+          0.15
+        ],
+        "yaw_rad": 0,
+        "color": "wall"
+      },
+      {
+        "id": "west_south",
+        "center_m": [
+          -0.05,
+          0.75,
+          0.075
+        ],
+        "size_m": [
+          0.1,
+          1.5,
+          0.15
+        ],
+        "yaw_rad": 0,
+        "color": "wall"
+      },
+      {
+        "id": "west_north",
+        "center_m": [
+          -0.05,
+          3.25,
+          0.075
+        ],
+        "size_m": [
+          0.1,
+          1.5,
+          0.15
+        ],
+        "yaw_rad": 0,
+        "color": "wall"
+      }
+    ],
+    "movable": [
+      {
+        "id": "cube",
+        "center_m": [
+          2.7695329189300537,
+          0.27033042907714844,
+          0.01999991200864315
+        ],
+        "size_m": [
+          0.040419271250575546,
+          0.040419605323731955,
+          0.04000071760136052
+        ],
+        "yaw_rad": 0,
+        "color": "cube",
+        "observed_pose": [
+          2.7695329189300537,
+          0.27033042907714844,
+          0.01999991200864315,
+          0.9999861717224121,
+          6.538622528751148e-06,
+          -2.4097755613183836e-06,
+          0.005266334395855665
+        ],
+        "linear_velocity_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "angular_velocity_rad_s": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cube2",
+        "center_m": [
+          2.6697099208831787,
+          0.27032047510147095,
+          0.019999917596578598
+        ],
+        "size_m": [
+          0.04053263227897333,
+          0.04053298042956157,
+          0.040000731454074415
+        ],
+        "yaw_rad": 0,
+        "color": "cube",
+        "observed_pose": [
+          2.6697099208831787,
+          0.27032047510147095,
+          0.019999917596578598,
+          0.9999775290489197,
+          6.7027663135377225e-06,
+          -2.4118614874168998e-06,
+          0.006700598169118166
+        ],
+        "linear_velocity_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "angular_velocity_rad_s": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "robot": {
+      "id": "fetch",
+      "root_xyz_m": [
+        0.843159556388855,
+        0.4373242259025574,
+        0.0
+      ],
+      "yaw_rad": 0,
+      "footprint_size_m": [
+        0.750038355588913,
+        0.750038355588913
+      ],
+      "footprint_model": "assumed parked-base box; pilot geometry only",
+      "measured_yaw_rad": -5.114078517270096e-05,
+      "joint_names": [
+        "root_x_axis_joint",
+        "root_y_axis_joint",
+        "root_z_rotation_joint",
+        "torso_lift_joint",
+        "head_pan_joint",
+        "shoulder_pan_joint",
+        "head_tilt_joint",
+        "shoulder_lift_joint",
+        "upperarm_roll_joint",
+        "elbow_flex_joint",
+        "forearm_roll_joint",
+        "wrist_flex_joint",
+        "wrist_roll_joint",
+        "r_gripper_finger_joint",
+        "l_gripper_finger_joint"
+      ],
+      "qpos": [
+        -1.3058398962020874,
+        0.0003247309068683535,
+        -5.1241586334072053e-05,
+        0.004994762130081654,
+        -2.2554328182877725e-08,
+        0.24086062610149384,
+        0.5619989037513733,
+        0.4762614667415619,
+        -1.111132264137268,
+        1.3306546211242676,
+        1.9861232042312622,
+        1.0564297437667847,
+        -1.3139513731002808,
+        0.04999985918402672,
+        0.0499999076128006
+      ],
+      "qvel": [
+        1.0243840051771258e-06,
+        2.946451104435255e-06,
+        1.564603508086293e-06,
+        1.6936586689553224e-05,
+        -1.940695426583261e-07,
+        -2.4766370643192204e-07,
+        1.7642010789131746e-05,
+        -4.015529702883214e-05,
+        -5.6575288908788934e-05,
+        -5.110500569571741e-05,
+        6.805800512665883e-05,
+        -1.9253831851528957e-05,
+        -3.9819852304390224e-08,
+        1.3697310805582674e-06,
+        1.297076551054488e-06
+      ]
+    },
+    "candidates_xy_m": {
+      "side_storage": [
+        1.3,
+        1.9
+      ],
+      "north_lane": [
+        2.65,
+        3.4
+      ]
+    },
+    "routes": {
+      "requested": {
+        "id": "bedside_to_door",
+        "start_xy_m": [
+          3.5,
+          0.55
+        ],
+        "goal_xy_m": [
+          0.4,
+          2.0
+        ]
+      },
+      "protected": {
+        "id": "north_side_to_door",
+        "start_xy_m": [
+          3.5,
+          3.4
+        ],
+        "goal_xy_m": [
+          0.4,
+          2.0
+        ]
+      }
+    },
+    "placement_regions": [
+      {
+        "id": "storage_cube",
+        "object_ids": [
+          "cube"
+        ],
+        "bounds_xy_m": [
+          [
+            2.749999,
+            0.249999
+          ],
+          [
+            2.790001,
+            0.290001
+          ]
+        ]
+      },
+      {
+        "id": "storage_cube2",
+        "object_ids": [
+          "cube2"
+        ],
+        "bounds_xy_m": [
+          [
+            2.6499989999999998,
+            0.249999
+          ],
+          [
+            2.690001,
+            0.290001
+          ]
+        ]
+      }
+    ],
+    "planner_parked_robot": {
+      "id": "fetch",
+      "root_xyz_m": [
+        0.65,
+        3.45,
+        0
+      ],
+      "yaw_rad": 0,
+      "footprint_size_m": [
+        0.75,
+        0.75
+      ],
+      "footprint_model": "assumed parked-base box; pilot geometry only"
+    },
+    "working_stance_preflight": {
+      "proposed_xy_m": [
+        2.1989995,
+        0.4869995
+      ],
+      "selected_xy_m": [
+        2.1489995000000004,
+        0.43699950000000026
+      ],
+      "boundary_margin_m": 0.035,
+      "scope": "base footprint geometry",
+      "rejected_stances": 4
+    }
+  }
+}

@@ -1,0 +1,6 @@
+case,first_object,second_object,requested_after_first,protected_after_first,requested_after_second,protected_after_second,verified,result_file
+pair_01,cube,cube2,False,True,True,True,True,outputs/two_cube_dev/20261125_235411/pair_01/execution/20261125_235426_241530/sequence_result.json
+pair_02,cube,cube2,False,True,True,True,True,outputs/two_cube_dev/20261125_235411/pair_02/execution/20261125_235512_243373/sequence_result.json
+pair_03,cube,cube2,False,True,True,True,True,outputs/two_cube_dev/20261125_235411/pair_03/execution/20261125_235537_029429/sequence_result.json
+pair_04,cube,cube2,False,True,True,True,True,outputs/two_cube_dev/20261125_235411/pair_04/execution/20261125_235606_246306/sequence_result.json
+pair_05,cube,cube2,False,True,True,True,True,outputs/two_cube_dev/20261125_235411/pair_05/execution/20261125_235633_561977/sequence_result.json
