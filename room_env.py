@@ -302,13 +302,13 @@ def hold_manipulation_base(agent):
                 max_xy_drift_m=0., max_yaw_drift_rad=0.)
 
 
-def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None, base_retreat=False):
+def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None, base_retreat=False, active_id="cube", intermediate=False, command_guard=None):
     import numpy as np
     from scipy.spatial.transform import Rotation
     from fetch_executor import ARM_NAMES, ArmModel, array, transform
 
     task = env.unwrapped
-    agent, cube = task.agent, task.objects["cube"]
+    agent, cube = task.agent, task.objects[active_id]
     names = [joint.name for joint in agent.robot.get_active_joints()]
     arm = [names.index(n) for n in ARM_NAMES]
     body = [names.index(n) for n in agent.body_joint_names]
@@ -349,6 +349,8 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
         action[..., 7] = grip
         action[..., 11] = base_speed
         action[..., 8:11] = np.clip((body_goal - joints()[body]) / .1, -.1, .1)
+        if command_guard is not None and base_speed == 0.:
+            command_guard(report["stage"], q)
         _, _, _, truncated, _ = env.step(action)
         report["steps"] += 1
         if record and report["steps"] % 6 == 0:
@@ -413,7 +415,7 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
             contacts = {}
             for link in agent.robot.get_links():
                 for obj in task.objects:
-                    if obj in ("floor", "cube"):
+                    if obj in ("floor", active_id):
                         continue
                     force = float(np.linalg.norm(array(
                         task.scene.get_pairwise_contact_forces(link, task.objects[obj]))))
@@ -528,6 +530,60 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
                 path = placement_path(model, start, end, seed, torso_pose, label, diagnostics)
                 paths.append(path)
                 seed = path[-1][1]
+            from copy import deepcopy as copy_scene
+            from articulated_fetch import Screen, Rejected
+
+            stage("check commanded transport and lowering path")
+
+            # Start from the state Fetch actually reached after grasping.
+            collision_scene = copy_scene(layout)
+            object_poses = {
+                obj["id"]: transform(task.objects[obj["id"]].pose)
+                for obj in collision_scene["fixed"] + collision_scene["movable"]
+            }
+            for obj in collision_scene["movable"]:
+                obj["center_m"] = object_poses[obj["id"]][:3, 3].tolist()
+
+            cube_pose = object_poses[active_id]
+            measured_joints = dict(zip(names, joints().tolist(), strict=True))
+            checker = Screen(
+                collision_scene,
+                {"object_id": active_id, "destination_xy_m": list(destination_xy)},
+                agent.urdf_path,
+                measured_joints,
+                transform(agent.robot.pose),
+                cube_pose,
+                [],
+                object_poses,
+            )
+
+            # Keep the cube at its measured pose relative to the closed gripper.
+            checker.offset = np.linalg.inv(transform(agent.tcp.pose)) @ cube_pose
+
+            check = {
+                "status": "checking",
+                "scope": "commanded_transport_and_lowering_after_lift",
+                "waypoints_checked": 0,
+            }
+            report["commanded_path_check"] = check
+
+            try:
+                check["phase"] = "start of transport"
+                checker.sample("start of transport", allow_pads=True)
+
+                for phase, waypoints in zip(("transport", "lower"), paths[:2]):
+                    for index, (_, joint_target) in enumerate(waypoints):
+                        check.update(phase=phase, waypoint_index=index)
+                        arm_target = dict(zip(ARM_NAMES, joint_target, strict=True))
+                        checker.segment(phase, arm_target, pads=True)
+                        check["waypoints_checked"] += 1
+            except Rejected as exc:
+                check.update(status="rejected", reason=str(exc))
+                raise RuntimeError(
+                    f"Commanded path rejected before transport: {exc}"
+                ) from exc
+
+            check["status"] = "passed" 
             for label, path in zip(("transport", "lower"), paths[:2]):
                 stage(label)
                 for pose, q in path:
@@ -650,7 +706,7 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
             parked["robot"] = layout["planner_parked_robot"]
             report["hypothetical_routes_if_reparked"] = route_summary(parked)
             report["success"] = report["placement_success"] and (not base_retreat or report["base_retreat"]["passed"]) and all(
-                report["routes_after"][name]["accessible"] for name in ("requested","protected"))
+                report["routes_after"][name]["accessible"] for name in report["routes_after"] if not intermediate or name != "requested")
             print("Placement passed:", report["placement_success"], flush=True)
             print("Measured routes:", report["routes_after"], flush=True)
     except Exception as exc:
@@ -668,7 +724,7 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
         (output/("relocation_result.json" if placing else "floor_grasp_result.json")).write_text(json.dumps(report, indent=2))
 
 
-def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=False, base_retreat=False):
+def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=False, base_retreat=False, live_session=None):
     import gymnasium as gym
     import imageio.v2 as imageio
     import numpy as np
@@ -681,7 +737,7 @@ def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=Fal
     colors = dict(bed=[.32,.53,.75,1], wall=[.55,.55,.55,1],
                   cube=[1,.1,.04,1], floor=[.85,.80,.7,1])
 
-    @register_env("WalkingRoomPilot-v1", max_episode_steps=5000)
+    @register_env("WalkingRoomPilot-v1", max_episode_steps=10000 if live_session else 5000)
     class WalkingRoom(BaseEnv):
         SUPPORTED_ROBOTS = ["fetch"]
         SUPPORTED_REWARD_MODES = ["none"]
@@ -708,7 +764,7 @@ def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=Fal
                 mat = sapien.render.RenderMaterial(base_color=colors[item["color"]])
                 builder.add_box_visual(half_size=half, material=mat)
                 builder.initial_pose = sapien.Pose(item["center_m"])
-                self.objects[item["id"]] = (builder.build(name=item["id"]) if item["id"]=="cube"
+                self.objects[item["id"]] = (builder.build(name=item["id"]) if item["id"] in {o["id"] for o in layout["movable"]}
                                             else builder.build_static(name=item["id"]))
 
             # Fetch's base moves through planar joints. Apply the wheel-floor
@@ -721,7 +777,8 @@ def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=Fal
         def _initialize_episode(self, env_idx, options):
             self.agent.reset(self.agent.keyframes["rest"].qpos)
             self.agent.robot.set_pose(sapien.Pose(layout["robot"]["root_xyz_m"]))
-            self.objects["cube"].set_pose(sapien.Pose(layout["movable"][0]["center_m"]))
+            for obj in layout["movable"]:
+                self.objects[obj["id"]].set_pose(sapien.Pose(obj["center_m"]))
 
         def evaluate(self):
             return {}
@@ -742,6 +799,8 @@ def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=Fal
         if not np.allclose(state["fetch"][:3], layout["robot"]["root_xyz_m"], atol=1e-4):
             raise RuntimeError("Fetch reset pose differs from layout")
         (output/"observed_poses.json").write_text(json.dumps(state, indent=2))
+        if live_session is not None:
+            return live_session(env)
         frame = env.render()
         if hasattr(frame,"detach"):
             frame = frame.detach().cpu().numpy()

@@ -1,0 +1,590 @@
+--- a/room_env.py
++++ b/room_env.py
+@@ -302,13 +302,13 @@
+                 max_xy_drift_m=0., max_yaw_drift_rad=0.)
+ 
+ 
+-def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None, base_retreat=False):
++def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None, base_retreat=False, active_id="cube", intermediate=False, command_guard=None):
+     import numpy as np
+     from scipy.spatial.transform import Rotation
+     from fetch_executor import ARM_NAMES, ArmModel, array, transform
+ 
+     task = env.unwrapped
+-    agent, cube = task.agent, task.objects["cube"]
++    agent, cube = task.agent, task.objects[active_id]
+     names = [joint.name for joint in agent.robot.get_active_joints()]
+     arm = [names.index(n) for n in ARM_NAMES]
+     body = [names.index(n) for n in agent.body_joint_names]
+@@ -349,6 +349,8 @@
+         action[..., 7] = grip
+         action[..., 11] = base_speed
+         action[..., 8:11] = np.clip((body_goal - joints()[body]) / .1, -.1, .1)
++        if command_guard is not None and base_speed == 0.:
++            command_guard(report["stage"], q)
+         _, _, _, truncated, _ = env.step(action)
+         report["steps"] += 1
+         if record and report["steps"] % 6 == 0:
+@@ -413,7 +415,7 @@
+             contacts = {}
+             for link in agent.robot.get_links():
+                 for obj in task.objects:
+-                    if obj in ("floor", "cube"):
++                    if obj in ("floor", active_id):
+                         continue
+                     force = float(np.linalg.norm(array(
+                         task.scene.get_pairwise_contact_forces(link, task.objects[obj]))))
+@@ -650,7 +652,7 @@
+             parked["robot"] = layout["planner_parked_robot"]
+             report["hypothetical_routes_if_reparked"] = route_summary(parked)
+             report["success"] = report["placement_success"] and (not base_retreat or report["base_retreat"]["passed"]) and all(
+-                report["routes_after"][name]["accessible"] for name in ("requested","protected"))
++                report["routes_after"][name]["accessible"] for name in report["routes_after"] if not intermediate or name != "requested")
+             print("Placement passed:", report["placement_success"], flush=True)
+             print("Measured routes:", report["routes_after"], flush=True)
+     except Exception as exc:
+@@ -668,7 +670,7 @@
+         (output/("relocation_result.json" if placing else "floor_grasp_result.json")).write_text(json.dumps(report, indent=2))
+ 
+ 
+-def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=False, base_retreat=False):
++def render_scene(layout, output, floor_grasp=False, destination_xy=None, gif=False, base_retreat=False, live_session=None):
+     import gymnasium as gym
+     import imageio.v2 as imageio
+     import numpy as np
+@@ -681,7 +683,7 @@
+     colors = dict(bed=[.32,.53,.75,1], wall=[.55,.55,.55,1],
+                   cube=[1,.1,.04,1], floor=[.85,.80,.7,1])
+ 
+-    @register_env("WalkingRoomPilot-v1", max_episode_steps=5000)
++    @register_env("WalkingRoomPilot-v1", max_episode_steps=10000 if live_session else 5000)
+     class WalkingRoom(BaseEnv):
+         SUPPORTED_ROBOTS = ["fetch"]
+         SUPPORTED_REWARD_MODES = ["none"]
+@@ -708,7 +710,7 @@
+                 mat = sapien.render.RenderMaterial(base_color=colors[item["color"]])
+                 builder.add_box_visual(half_size=half, material=mat)
+                 builder.initial_pose = sapien.Pose(item["center_m"])
+-                self.objects[item["id"]] = (builder.build(name=item["id"]) if item["id"]=="cube"
++                self.objects[item["id"]] = (builder.build(name=item["id"]) if item["id"] in {o["id"] for o in layout["movable"]}
+                                             else builder.build_static(name=item["id"]))
+ 
+             # Fetch's base moves through planar joints. Apply the wheel-floor
+@@ -721,7 +723,8 @@
+         def _initialize_episode(self, env_idx, options):
+             self.agent.reset(self.agent.keyframes["rest"].qpos)
+             self.agent.robot.set_pose(sapien.Pose(layout["robot"]["root_xyz_m"]))
+-            self.objects["cube"].set_pose(sapien.Pose(layout["movable"][0]["center_m"]))
++            for obj in layout["movable"]:
++                self.objects[obj["id"]].set_pose(sapien.Pose(obj["center_m"]))
+ 
+         def evaluate(self):
+             return {}
+@@ -742,6 +745,8 @@
+         if not np.allclose(state["fetch"][:3], layout["robot"]["root_xyz_m"], atol=1e-4):
+             raise RuntimeError("Fetch reset pose differs from layout")
+         (output/"observed_poses.json").write_text(json.dumps(state, indent=2))
++        if live_session is not None:
++            return live_session(env)
+         frame = env.render()
+         if hasattr(frame,"detach"):
+             frame = frame.detach().cpu().numpy()
+--- a/evaluate_pilot.py
++++ b/evaluate_pilot.py
+@@ -155,2 +155,4 @@
+     parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--articulated-preflight', action='store_true',
++                        help='Include sampled Fetch link and payload collision checking before rollout')
+     parser.add_argument('--execute', action='store_true')
+@@ -177,3 +179,5 @@
+     if args.independent_final_execution and not args.execute:
+         parser.error('--independent-final-execution requires --execute --max-moves 1')
++    if args.articulated_preflight:
++        args.preflight = True
+     if args.preflight and (not args.execute or not args.retry_candidates):
+@@ -199,2 +203,3 @@
+         'independent_final_execution': args.independent_final_execution,
++        'articulated_preflight': args.articulated_preflight,
+         'preflight': args.preflight, 'version': version_info(),
+@@ -233,3 +238,10 @@
+             if supported and args.preflight:
+-                screen = check_preflight(candidate_scene, action)
++                if args.articulated_preflight:
++                    try:
++                        from articulated_fetch import check_articulated
++                        screen = check_articulated(candidate_scene, action)
++                    except ImportError as exc:
++                        screen = dict(status='unknown', reason=str(exc), duration_s=0.0)
++                else:
++                    screen = check_preflight(candidate_scene, action)
+                 preflights.append({'action': action, **screen})
+--- /dev/null
++++ b/articulated_fetch.py
+@@ -0,0 +1,263 @@
++"""Sample Fetch's nominal joint trajectory against room boxes using MPLib 0.1.1."""
++from copy import deepcopy
++from functools import lru_cache
++from pathlib import Path
++from types import SimpleNamespace
++import math
++import time
++import xml.etree.ElementTree as ET
++
++import numpy as np
++from scipy.spatial.transform import Rotation
++from scipy.spatial import ConvexHull
++from mplib.pymp.collision_detection import fcl
++from fetch_executor import ARM_NAMES, ArmModel, pose_vector
++from room_env import choose_retreat, finger_vertices, placement_path
++
++JOINTS = ['root_x_axis_joint','root_y_axis_joint','root_z_rotation_joint','torso_lift_joint',
++          'head_pan_joint','shoulder_pan_joint','head_tilt_joint','shoulder_lift_joint',
++          'upperarm_roll_joint','elbow_flex_joint','forearm_roll_joint','wrist_flex_joint',
++          'wrist_roll_joint','r_gripper_finger_joint','l_gripper_finger_joint']
++FINGERS = JOINTS[-2:]
++PADS = {'r_gripper_finger_link','l_gripper_finger_link'}
++SUPPORT = {'base_link','l_wheel_link','r_wheel_link'}
++
++
++class Rejected(Exception):
++    pass
++
++
++def matrix(xyz, rotation=None):
++    t = np.eye(4)
++    t[:3,3] = xyz
++    if rotation is not None:
++        t[:3,:3] = rotation
++    return t
++
++
++@lru_cache(maxsize=2)
++def geometry(urdf):
++    root = ET.parse(urdf).getroot()
++    links = [SimpleNamespace(name=e.attrib['name']) for e in root.findall('link')]
++    vertices = finger_vertices(urdf, links)
++    solids = {}
++    for name, points in vertices.items():
++        hull = ConvexHull(points)
++        # Compact and orient triangles outwards for FCL solid containment.
++        ids, faces = np.unique(hull.simplices, return_inverse=True)
++        faces = faces.reshape(-1,3)
++        pts = points[ids]
++        a,b,c = pts[faces].transpose(1,0,2)
++        flip = (np.cross(b-a,c-a)*hull.equations[:,:3]).sum(axis=1) < 0
++        faces[flip] = faces[flip][:,[0,2,1]]
++        solids[name] = fcl.Convex(pts, faces.astype(np.int32))
++    joints = []
++    for j in root.findall('joint'):
++        origin = j.find('origin')
++        attrs = {} if origin is None else origin.attrib
++        xyz = np.fromstring(attrs.get('xyz','0 0 0'),sep=' ')
++        rpy = np.fromstring(attrs.get('rpy','0 0 0'),sep=' ')
++        axis = j.find('axis')
++        joints.append((j.get('name'),j.get('type'),j.find('parent').get('link'),
++                       j.find('child').get('link'),matrix(xyz,Rotation.from_euler('xyz',rpy).as_matrix()),
++                       np.fromstring(axis.get('xyz'),sep=' ') if axis is not None else None))
++    return vertices, solids, joints
++
++
++class Screen:
++    def __init__(self, scene, action, urdf, q0, root_pose, cube_pose, trace, object_poses):
++        self.scene = scene
++        self.action = action
++        self.vertices, solids, self.tree = geometry(str(urdf))
++        self.robot = {n:fcl.CollisionObject(s) for n,s in solids.items()}
++        self.q = dict(q0)
++        self.root = root_pose
++        self.trace = trace
++        self.request = fcl.CollisionRequest()
++        self.blocks = {}
++        for obj in scene['fixed'] + scene['movable']:
++            name = obj['id']
++            t = object_poses.get(name, matrix(obj['center_m']))
++            shape = fcl.CollisionObject(fcl.Box(obj['size_m']))
++            shape.set_transformation(pose_vector(t))
++            self.blocks[name] = shape
++        self.obj = self.blocks.pop(action['object_id'])
++        self.cube = cube_pose.copy()
++        self.ik = ArmModel(Path(urdf).with_name('fetch_torso_up.urdf'))
++        self.offset = None
++        self.samples = 0
++
++    def poses(self):
++        frames = {'root':self.root}
++        for name,kind,parent,child,origin,axis in self.tree:
++            frame = frames[parent] @ origin
++            if kind != 'fixed':
++                value = self.q[name]
++                if kind == 'prismatic':
++                    frame[:3,3] += frame[:3,:3] @ (axis*value)
++                else:
++                    frame[:3,:3] = frame[:3,:3] @ Rotation.from_rotvec(axis*value).as_matrix()
++            frames[child] = frame
++        return frames
++
++    def contact(self, a, b):
++        return fcl.collide(a,b,self.request).is_collision()
++
++    def sample(self, stage, allow_pads=False):
++        frames = self.poses()
++        if self.offset is not None:
++            self.cube = frames['gripper_link'] @ self.offset
++        self.obj.set_transformation(pose_vector(self.cube))
++        self.samples += 1
++        for name,shape in self.robot.items():
++            t = frames[name]
++            shape.set_transformation(pose_vector(t))
++            if name not in SUPPORT and (self.vertices[name] @ t[2,:3]).min()+t[2,3] < -1e-6:
++                raise Rejected(f'{stage}: {name} / floor')
++            if not (allow_pads and name in PADS) and self.contact(shape,self.obj):
++                raise Rejected(f'{stage}: {name} / {self.action["object_id"]}')
++            for other,block in self.blocks.items():
++                if self.contact(shape,block):
++                    raise Rejected(f'{stage}: {name} / {other}')
++        if self.offset is not None:
++            for other,block in self.blocks.items():
++                if self.contact(self.obj,block):
++                    raise Rejected(f'{stage}: payload / {other}')
++            half = np.array(next(o['size_m'] for o in self.scene['movable']
++                                 if o['id']==self.action['object_id']))/2
++            if self.cube[2,3]-abs(self.cube[2,:3])@half < -.0005:
++                raise Rejected(f'{stage}: payload / floor')
++
++    def segment(self, stage, target, pads=False):
++        self.trace.append(dict(stage=stage, target_joints=dict(target)))
++        start = {n:self.q[n] for n in target}
++        count = max(1, max(math.ceil(abs(v-start[n]) /
++                    (.002 if n in FINGERS or n=='torso_lift_joint' else .02))
++                    for n,v in target.items()))
++        for f in np.linspace(0,1,count+1)[1:]:
++            self.q.update({n:start[n]+f*(v-start[n]) for n,v in target.items()})
++            self.sample(stage,pads)
++
++    def run(self, retreat):
++        obj = next(o for o in self.scene['movable'] if o['id']==self.action['object_id'])
++        self.sample('initial')
++        self.segment('open and lower torso', {**dict.fromkeys(FINGERS,.05),'torso_lift_joint':.005})
++        torso = self.poses()['torso_lift_link']
++        seed = np.array([self.q[n] for n in ARM_NAMES])
++        target = matrix(self.cube[:3,3]+[0,0,.16], Rotation.from_euler('y',np.pi/2).as_matrix())
++        grasp_z = max(self.vertices[n][:,0].max() for n in PADS)+.012
++        def reach(stage, pose, restarts=False, pads=False):
++            nonlocal seed
++            seed = self.ik.solve(pose,seed,torso,restarts)
++            self.segment(stage,dict(zip(ARM_NAMES,seed)),pads)
++        reach('approach',target,True)
++        for z in np.linspace(target[2,3],grasp_z,1+math.ceil((target[2,3]-grasp_z)/.005))[1:]:
++            target[2,3]=z
++            reach('descend',target,pads=True)
++        self.segment('close',dict.fromkeys(FINGERS,0.),True)
++        self.offset=np.linalg.inv(self.poses()['gripper_link']) @ self.cube
++        for z in np.linspace(grasp_z,grasp_z+.12,13)[1:]:
++            target[2,3]=z
++            reach('lift',target,pads=True)
++        tcp=self.poses()['gripper_link']
++        carry=tcp.copy()
++        carry[:2,3]+=np.asarray(self.action['destination_xy_m'])-self.cube[:2,3]
++        release=carry.copy()
++        release[2,3]=obj['center_m'][2]+.003-(tcp[:3,:3] @ self.offset[:3,3])[2]
++        arm_retreat=release.copy()
++        arm_retreat[2,3]+=.12
++        for stage,a,b in [('transport',tcp,carry),('lower',carry,release),('arm retreat',release,arm_retreat)]:
++            if stage=='arm retreat':
++                self.offset=None
++                self.cube[2,3]=obj['center_m'][2]
++                self.segment('release',dict.fromkeys(FINGERS,.05),True)
++            for _,seed in placement_path(self.ik,a,b,seed,torso,stage,{'max_joint_step_rad':0.}):
++                self.segment(stage,dict(zip(ARM_NAMES,seed)),True)
++        if retreat:
++            frames=self.poses()
++            boxes=[]
++            for name,v in self.vertices.items():
++                t=frames[name]
++                pts=v@t[:3,:3].T+t[:3,3]
++                boxes.append((pts.min(axis=0),pts.max(axis=0)))
++            after=deepcopy(self.scene)
++            next(o for o in after['movable'] if o['id']==obj['id'])['center_m']=self.cube[:3,3].tolist()
++            base=frames['base_link']
++            end=choose_retreat(after,base,boxes)
++            delta=end-base[:2,3]
++            self.trace.append(dict(stage='base retreat',translation_xy_m=delta.tolist()))
++            start=self.root.copy()
++            for f in np.linspace(0,1,1+math.ceil(np.linalg.norm(delta)/.01))[1:]:
++                self.root=start.copy()
++                self.root[:2,3]+=f*delta
++                self.sample('base retreat')
++        return self.samples
++
++
++def screen(scene,action,urdf,q,root,cube,retreat=True,object_poses=None):
++    start=time.perf_counter()
++    trace=[]
++    result=dict(scope='sampled_nominal_articulated_environment_and_payload',
++                trajectory=trace, initial_joints=dict(q), root_pose=root.tolist(),
++                initial_cube_pose=cube.tolist(), urdf=str(urdf))
++    try:
++        model=Screen(scene,action,urdf,q,root,cube,trace,object_poses or {})
++        result['samples']=model.run(retreat)
++        status,reason='passed','Nominal sampled trajectory passed'
++    except Rejected as exc:
++        status,reason='rejected',str(exc)
++    except RuntimeError as exc:
++        reason=str(exc)
++        status='rejected' if reason.startswith(('IK failed','Placement IK failed','Straight retreat','No route-clearing')) else 'unknown'
++    except Exception as exc:
++        status,reason='unknown',str(exc)
++    result.update(status=status,reason=reason,duration_s=time.perf_counter()-start)
++    return result
++
++
++def check_articulated(scene,action):
++    """Angelica's check_preflight(scene, action) protocol, single nearby reset."""
++    start=time.perf_counter()
++    from preflight import check_preflight
++    basic=check_preflight(scene,action)
++    if basic['status']!='passed':
++        return basic
++    try:
++        from mani_skill.agents.robots.fetch.fetch import Fetch
++        from room_env import configure_working_stance
++        copy=deepcopy(scene)
++        configure_working_stance(copy,action['destination_xy_m'],True)
++        q=dict(zip(JOINTS, map(float, Fetch.keyframes['rest'].qpos), strict=True))
++        obj=next(o for o in copy['movable'] if o['id']==action['object_id'])
++        result=screen(copy,action,Fetch.urdf_path,q,matrix(copy['robot']['root_xyz_m']),matrix(obj['center_m']))
++    except Exception as exc:
++        result=dict(status='unknown',reason=str(exc),scope='articulated_setup')
++    result['duration_s']=time.perf_counter()-start
++    return result
++
++
++def live_arm_guard(task, scene, action):
++    """Recheck actual arm commands, including IK corrections, from measured state."""
++    from fetch_executor import array, transform
++    agent = task.agent
++    names = [j.name for j in agent.robot.get_active_joints()]
++    active = action['object_id']
++    poses = {o['id']: transform(task.objects[o['id']].pose) for o in scene['movable']}
++    model = Screen(scene, action, agent.urdf_path,
++                   dict(zip(names, array(agent.robot.get_qpos()).reshape(-1))),
++                   transform(agent.robot.pose), poses[active], [], poses)
++
++    def guard(stage, arm_goal):
++        model.q.update(zip(names, array(agent.robot.get_qpos()).reshape(-1)))
++        model.root = transform(agent.robot.pose)
++        model.cube = transform(task.objects[active].pose)
++        for obj in scene['movable']:
++            name = obj['id']
++            if name != active:
++                model.blocks[name].set_transformation(pose_vector(transform(task.objects[name].pose)))
++        model.offset = (np.linalg.inv(transform(agent.tcp.pose)) @ model.cube
++                        if stage in ('lift', 'verify hold', 'transport', 'lower') else None)
++        pads = stage in ('descend', 'close', 'lift', 'verify hold', 'transport', 'lower', 'release', 'retreat')
++        model.segment(stage, dict(zip(ARM_NAMES, arm_goal)), pads)
++        model.trace.clear()
++    return guard
+--- /dev/null
++++ b/make_fetch_pair.py
+@@ -0,0 +1,37 @@
++"""Generate a close-range two-obstruction fixture using the project's actual planner."""
++import argparse
++import json
++from copy import deepcopy
++from pathlib import Path
++from planner import plan
++from room_env import make_layout
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--out', type=Path, default=Path('outputs/fetch_pair'))
++    args = parser.parse_args()
++    scene = make_layout('initial')
++    scene['scene_id'] = 'shared_stance_pair'
++    first = scene['movable'][0]
++    second = deepcopy(first)
++    second.update(id='cube2', center_m=[2.65, .69, .02])
++    scene['movable'].append(second)
++    destinations = [('cube', 2.77), ('cube2', 2.59)]
++    scene['placement_regions'] = [
++        dict(id='storage_'+name, object_ids=[name],
++             bounds_xy_m=[[x-.020001, .249999], [x+.020001, .290001]])
++        for name, x in destinations
++    ]
++    one = plan(scene, max_moves=1)
++    two = plan(scene, max_moves=2)
++    args.out.mkdir(parents=True, exist_ok=True)
++    for name, data in [('scene', scene), ('one_move_plan', one), ('plan', two)]:
++        (args.out/(name+'.json')).write_text(json.dumps(data, indent=2))
++    if one['status']=='success' or two['status']!='success' or len({a['object_id'] for a in two['actions']})!=2:
++        raise RuntimeError('Fixture did not require moving both objects. Inspect the saved plans.')
++    print('Two distinct relocations required:', two['actions'])
++
++
++if __name__=='__main__':
++    main()
+--- /dev/null
++++ b/persistent_fetch.py
+@@ -0,0 +1,132 @@
++"""Run Angelica's sequence driver with two dynamic cubes and one live Fetch."""
++from copy import deepcopy
++from pathlib import Path
++import argparse
++import json
++import math
++from datetime import datetime
++
++import numpy as np
++from fetch_executor import array, transform
++from room_env import configure_working_stance, floor_grasp_trial, render_scene
++from scene_adapter import validate_scene
++from placements import footprint_valid
++from sequence_execution import execute_sequence
++
++
++def observed(env, template):
++    task=env.unwrapped
++    state=deepcopy(template)
++    for obj in state['movable']:
++        actor=task.objects[obj['id']]
++        t=transform(actor.pose)
++        obj['center_m']=t[:3,3].tolist()
++        obj['size_m']=(abs(t[:3,:3])@obj['size_m']).tolist()
++        obj['observed_pose']=array(actor.pose.raw_pose).reshape(-1).tolist()
++        obj['linear_velocity_m_s']=array(actor.get_linear_velocity()).reshape(-1).tolist()
++        obj['angular_velocity_rad_s']=array(actor.get_angular_velocity()).reshape(-1).tolist()
++    agent=task.agent
++    base=transform(agent.base_link.pose)
++    robot=state['robot']
++    robot.update(root_xyz_m=base[:3,3].tolist(), yaw_rad=0,
++                 measured_yaw_rad=math.atan2(base[1,0],base[0,0]),
++                 footprint_size_m=(abs(base[:2,:2])@robot['footprint_size_m']).tolist(),
++                 joint_names=[j.name for j in agent.robot.get_active_joints()],
++                 qpos=array(agent.robot.get_qpos()).reshape(-1).tolist(),
++                 qvel=array(agent.robot.get_qvel()).reshape(-1).tolist())
++    return state
++
++
++def run_live(env, layout, plan, output):
++    from articulated_fetch import live_arm_guard, screen
++    task=env.unwrapped
++    records=[]
++    def action_callback(before, action):
++        index=len(records)+1
++        folder=output/f'action_{index:02d}'
++        folder.mkdir()
++        name=action['object_id']
++        item=dict(action=action,index=index)
++        records.append(item)
++        final=index==len(plan['actions'])
++        try:
++            valid,reason=footprint_valid(before,name,action['destination_xy_m'])
++            if not valid:
++                raise ValueError(reason)
++            # Existing primitive uses movable[0] for the active object's geometry.
++            local=deepcopy(before)
++            local['movable'].sort(key=lambda o:o['id']!=name)
++            poses={o['id']:transform(task.objects[o['id']].pose) for o in layout['movable']}
++            nominal=deepcopy(local)
++            for obj in nominal['movable']:
++                obj['size_m']=next(o['size_m'] for o in layout['movable'] if o['id']==obj['id'])
++            robot=before['robot']
++            item['failure_stage']='articulated preflight'
++            pre=screen(nominal,action,task.agent.urdf_path,
++                       dict(zip(robot['joint_names'],robot['qpos'],strict=True)),
++                       transform(task.agent.robot.pose),poses[name],final,poses)
++            (folder/'articulated_preflight.json').write_text(json.dumps(pre,indent=2))
++            if pre['status']!='passed':
++                raise RuntimeError(f"{pre['status']}: {pre['reason']}")
++            item['failure_stage']='physical execution'
++            floor_grasp_trial(env,folder,local,action['destination_xy_m'],
++                              base_retreat=final,active_id=name, intermediate=not final,
++                              command_guard=live_arm_guard(task, nominal, action))
++            result=json.loads((folder/'relocation_result.json').read_text())
++            if not result['success']:
++                raise RuntimeError(result.get('error','Placement or route checks failed'))
++            after=observed(env,layout)
++            # Verify previous placements still hold after subsequent manipulation.
++            latest={a['object_id']:a['destination_xy_m'] for a in plan['actions'][:index]}
++            for obj in after['movable']:
++                if obj['id'] in latest and np.linalg.norm(np.array(obj['center_m'][:2])-latest[obj['id']])>.02:
++                    raise RuntimeError(f"Previously placed object displaced: {obj['id']}")
++                if np.linalg.norm(obj['linear_velocity_m_s'])>.03 or np.linalg.norm(obj['angular_velocity_rad_s'])>.2:
++                    raise RuntimeError(f"Object still moving: {obj['id']}")
++            (folder/'measured_scene.json').write_text(json.dumps(after,indent=2))
++            item.pop('failure_stage')
++            item.update(success=True,observed_scene=after)
++        except Exception as exc:
++            item.update(success=False,reason=str(exc),observed_scene=observed(env,layout))
++        (folder/'action_result.json').write_text(json.dumps(item,indent=2))
++        return item
++    result=execute_sequence(observed(env,layout),plan,action_callback)
++    result['actions_observed']=records
++    result['final_scene']=observed(env,layout)
++    (output/'sequence_result.json').write_text(json.dumps(result,indent=2))
++    print(result['status'],output/'sequence_result.json',flush=True)
++    if not result['success']:
++        raise RuntimeError(result.get('reason',result['status']))
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--scene',type=Path,required=True)
++    p.add_argument('--plan',type=Path,required=True)
++    p.add_argument('--output-root',type=Path,default=Path('outputs/persistent_fetch'))
++    a=p.parse_args()
++    scene=json.loads(a.scene.read_text())
++    validate_scene(scene)
++    plan=json.loads(a.plan.read_text())
++    actions=plan.get('actions',[])
++    if plan.get('status')!='success' or not 1<=len(actions)<=2:
++        p.error('Provide a successful one- or two-relocation plan')
++    ids={o['id'] for o in scene['movable']}
++    for action in actions:
++        xy=action['destination_xy_m']
++        if action['object_id'] not in ids or len(xy)!=2 or not all(map(math.isfinite,xy)):
++            p.error('Invalid relocation action')
++        if action.get('grasp_id','top_down_v1')!='top_down_v1' or action.get('approach_id','nearby_stance_v1')!='nearby_stance_v1':
++            p.error('Unsupported grasp or approach')
++    scene['movable'].sort(key=lambda o:o['id']!=actions[0]['object_id'])
++    scene['planner_parked_robot']=deepcopy(scene['robot'])
++    configure_working_stance(scene,actions[0]['destination_xy_m'],len(actions)==1)
++    out=a.output_root/datetime.now().strftime('%Y%m%d_%H%M%S_%f')
++    out.mkdir(parents=True)
++    (out/'plan.json').write_text(json.dumps(plan,indent=2))
++    (out/'scene.json').write_text(json.dumps(scene,indent=2))
++    render_scene(scene,out,live_session=lambda env:run_live(env,scene,plan,out))
++
++
++if __name__=='__main__':
++    main()
+--- /dev/null
++++ b/test_fetch_screen.py
+@@ -0,0 +1,26 @@
++"""Geometry regression with packaged Fetch assets; no renderer or simulation reset."""
++import os
++from pathlib import Path
++
++from articulated_fetch import JOINTS, matrix, screen
++from room_env import make_layout
++
++
++def test_clear_and_wall_blocked_transport():
++    if os.environ.get('FETCH_URDF'):
++        urdf = Path(os.environ['FETCH_URDF'])
++    else:
++        from mani_skill.agents.robots.fetch.fetch import Fetch
++        urdf = Path(Fetch.urdf_path)
++    scene = make_layout('initial')
++    q = dict(zip(JOINTS, [0,0,0,.386,0,-.370,.562,-1.032,.695,.955,-.1,2.077,0,.015,.015], strict=True))
++    base = matrix([2.21,.41,0])
++    cube = matrix(scene['movable'][0]['center_m'])
++    action = dict(object_id='cube', destination_xy_m=[2.77,.27])
++    def check():
++        return screen(scene,action,urdf,q,base,cube,retreat=False)
++    clear = check()
++    assert clear['status']=='passed', clear['reason']
++    scene['fixed'].append(dict(id='post',center_m=[2.77,.27,.13],size_m=[.06,.06,.20]))
++    blocked = check()
++    assert blocked['status']=='rejected' and 'post' in blocked['reason'], blocked

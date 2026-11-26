@@ -155,6 +155,8 @@ def run_candidate(scene, action, folder, timeout, gif=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--articulated-preflight', action='store_true',
+                        help='Include sampled Fetch link and payload collision checking before rollout')
     parser.add_argument('--execute', action='store_true')
     parser.add_argument('--independent-final-execution', action='store_true',
                         help='Always evaluate the selected plan in a NEW process/reset, separate from feasibility selection rollouts')
@@ -179,6 +181,8 @@ def main():
         )
     if args.independent_final_execution and not args.execute:
         parser.error('--independent-final-execution requires --execute --max-moves 1')
+    if args.articulated_preflight:
+        args.preflight = True
     if args.preflight and (not args.execute or not args.retry_candidates):
         parser.error('--preflight requires --execute --max-moves 1 --retry-candidates')
     if args.retry_candidates and not args.execute:
@@ -217,6 +221,7 @@ def main():
         'execute': args.execute, 'max_moves': args.max_moves,
         'retry_candidates': args.retry_candidates, 'max_attempts': args.max_attempts,
         'independent_final_execution': args.independent_final_execution,
+        'articulated_preflight': args.articulated_preflight,
         'preflight': args.preflight, 'version': version_info(),
         'timeout_s': args.timeout, 'gif': args.gif,
         'python_executable': sys.executable, 'python_version': sys.version,
@@ -241,7 +246,14 @@ def main():
             started = time.perf_counter()
             supported, reason = supported_action(candidate_scene, action)
             if supported and args.preflight:
-                screen = check_preflight(candidate_scene, action)
+                if args.articulated_preflight:
+                    try:
+                        from articulated_fetch import check_articulated
+                        screen = check_articulated(candidate_scene, action)
+                    except ImportError as exc:
+                        screen = dict(status='unknown', reason=str(exc), duration_s=0.0)
+                else:
+                    screen = check_preflight(candidate_scene, action)
                 preflights.append({'action': action, **screen})
                 if screen['status'] != 'passed':
                     attempt = dict(action=action, feasible=False,

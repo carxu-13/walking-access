@@ -1,0 +1,3669 @@
+[
+  {
+    "action": {
+      "object_id": "cube",
+      "destination_id": "cube@2.270,0.270",
+      "destination_xy_m": [
+        2.27,
+        0.27
+      ]
+    },
+    "scope": "sampled_nominal_articulated_environment_and_payload",
+    "trajectory": [
+      {
+        "stage": "open and lower torso",
+        "target_joints": {
+          "r_gripper_finger_joint": 0.05,
+          "l_gripper_finger_joint": 0.05,
+          "torso_lift_joint": 0.005
+        }
+      },
+      {
+        "stage": "approach",
+        "target_joints": {
+          "shoulder_pan_joint": 0.22367651176790057,
+          "shoulder_lift_joint": -0.042575741291870646,
+          "upperarm_roll_joint": 0.046504556792923334,
+          "elbow_flex_joint": 1.5871363313391893,
+          "forearm_roll_joint": -1.0563699409492255,
+          "wrist_flex_joint": 0.053375902559505424,
+          "wrist_roll_joint": 1.281416544272862
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.23533609608431974,
+          "shoulder_lift_joint": -0.029267448763939313,
+          "upperarm_roll_joint": 0.0291805634561259,
+          "elbow_flex_joint": 1.5739440977069867,
+          "forearm_roll_joint": -0.840443872133864,
+          "wrist_flex_joint": 0.03915947271906884,
+          "wrist_roll_joint": 1.0762529705756945
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.24226579321696956,
+          "shoulder_lift_joint": -0.01559372278012175,
+          "upperarm_roll_joint": 0.018891229766841072,
+          "elbow_flex_joint": 1.5604493454889732,
+          "forearm_roll_joint": -0.6294391426848023,
+          "wrist_flex_joint": 0.032090026851001784,
+          "wrist_roll_joint": 0.8717545030153164
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2472927566788071,
+          "shoulder_lift_joint": -0.0017975794442302807,
+          "upperarm_roll_joint": 0.011429371949248366,
+          "elbow_flex_joint": 1.546710753492181,
+          "forearm_roll_joint": -0.41588088528126566,
+          "wrist_flex_joint": 0.028293911890862514,
+          "wrist_roll_joint": 0.6630462633676775
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2512395513858039,
+          "shoulder_lift_joint": 0.012060124523781721,
+          "upperarm_roll_joint": 0.005570078054465839,
+          "elbow_flex_joint": 1.5327415991521187,
+          "forearm_roll_joint": -0.21109465745996983,
+          "wrist_flex_joint": 0.026584487929381416,
+          "wrist_roll_joint": 0.4621946372425842
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.27188354108014146,
+          "shoulder_lift_joint": 0.026238493332847293,
+          "upperarm_roll_joint": -0.025120055716008973,
+          "elbow_flex_joint": 1.5184758602005652,
+          "forearm_roll_joint": 0.7667618092346217,
+          "wrist_flex_joint": 0.036197755725816225,
+          "wrist_roll_joint": -0.4938916834755734
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2664515782377987,
+          "shoulder_lift_joint": 0.040006031487077376,
+          "upperarm_roll_joint": -0.017057678128052,
+          "elbow_flex_joint": 1.5040918472019211,
+          "forearm_roll_joint": 0.5683627321172428,
+          "wrist_flex_joint": 0.03166913994333617,
+          "wrist_roll_joint": -0.30100136322594656
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.262188019667417,
+          "shoulder_lift_joint": 0.053860503799415094,
+          "upperarm_roll_joint": -0.010724740594904917,
+          "elbow_flex_joint": 1.4894637229019396,
+          "forearm_roll_joint": 0.37179157295332316,
+          "wrist_flex_joint": 0.029482377896471068,
+          "wrist_roll_joint": -0.10887907303348891
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.24687061986837455,
+          "shoulder_lift_joint": 0.0678242233891462,
+          "upperarm_roll_joint": 0.012108818347858303,
+          "elbow_flex_joint": 1.4745824145785222,
+          "forearm_roll_joint": -0.40245602274679654,
+          "wrist_flex_joint": 0.030848142828881216,
+          "wrist_roll_joint": 0.6483344887938609
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.26225187013194556,
+          "shoulder_lift_joint": 0.08178076307025506,
+          "upperarm_roll_joint": -0.010851292059247494,
+          "elbow_flex_joint": 1.459473561846948,
+          "forearm_roll_joint": 0.35104748427761895,
+          "wrist_flex_joint": 0.03145442171937571,
+          "wrist_roll_joint": -0.08774940564480013
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.24634948452667807,
+          "shoulder_lift_joint": 0.0957953602527529,
+          "upperarm_roll_joint": 0.01293023473425119,
+          "elbow_flex_joint": 1.4441173248122239,
+          "forearm_roll_joint": -0.3950357486528061,
+          "wrist_flex_joint": 0.03345016757345521,
+          "wrist_roll_joint": 0.6399496846672265
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2628015437271756,
+          "shoulder_lift_joint": 0.10980172012491732,
+          "upperarm_roll_joint": -0.01171873337987779,
+          "elbow_flex_joint": 1.4285261016801545,
+          "forearm_roll_joint": 0.34459722571227214,
+          "wrist_flex_joint": 0.03448683842230477,
+          "wrist_roll_joint": -0.08032239984769822
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2463312494566934,
+          "shoulder_lift_joint": 0.1238663369296607,
+          "upperarm_roll_joint": 0.013016058284472514,
+          "elbow_flex_joint": 1.4126784718901264,
+          "forearm_roll_joint": -0.36079553077985416,
+          "wrist_flex_joint": 0.03659537906731075,
+          "wrist_roll_joint": 0.6052973993352191
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.26357614306365357,
+          "shoulder_lift_joint": 0.13795078963166932,
+          "upperarm_roll_joint": -0.012946347028187666,
+          "elbow_flex_joint": 1.3965800799487522,
+          "forearm_roll_joint": 0.3400612076438141,
+          "wrist_flex_joint": 0.03845409792338527,
+          "wrist_roll_joint": -0.07447218996990515
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.24585705382166614,
+          "shoulder_lift_joint": 0.15208534896576137,
+          "upperarm_roll_joint": 0.01380776402696954,
+          "elbow_flex_joint": 1.3802174936328662,
+          "forearm_roll_joint": -0.34094837747903806,
+          "wrist_flex_joint": 0.04082690538429719,
+          "wrist_roll_joint": 0.5844508029440719
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2652511711066114,
+          "shoulder_lift_joint": 0.166275974867576,
+          "upperarm_roll_joint": -0.015570526882564554,
+          "elbow_flex_joint": 1.3635839449566287,
+          "forearm_roll_joint": 0.35914596999613346,
+          "wrist_flex_joint": 0.043701708451271,
+          "wrist_roll_joint": -0.09100330242480933
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2464254419070059,
+          "shoulder_lift_joint": 0.18046116804626317,
+          "upperarm_roll_joint": 0.013039931213487305,
+          "elbow_flex_joint": 1.3466888097287657,
+          "forearm_roll_joint": -0.2860555239127257,
+          "wrist_flex_joint": 0.04547689571403227,
+          "wrist_roll_joint": 0.529860484620027
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2670329343558766,
+          "shoulder_lift_joint": 0.19480405652599878,
+          "upperarm_roll_joint": -0.018416694493701518,
+          "elbow_flex_joint": 1.32948400969593,
+          "forearm_roll_joint": 0.370943025885734,
+          "wrist_flex_joint": 0.04986233346947615,
+          "wrist_roll_joint": -0.09992474577407673
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.24555042693970675,
+          "shoulder_lift_joint": 0.2090776950253151,
+          "upperarm_roll_joint": 0.014495704149663974,
+          "elbow_flex_joint": 1.3120199387647915,
+          "forearm_roll_joint": -0.2781742690434825,
+          "wrist_flex_joint": 0.05165986557356695,
+          "wrist_roll_joint": 0.5203635069484626
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2690108441832816,
+          "shoulder_lift_joint": 0.22358082391553377,
+          "upperarm_roll_joint": -0.021642609424669713,
+          "elbow_flex_joint": 1.2942127628891458,
+          "forearm_roll_joint": 0.37946402534374585,
+          "wrist_flex_joint": 0.05699894925558703,
+          "wrist_roll_joint": -0.10509491248188385
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2637440000183928,
+          "shoulder_lift_joint": 0.23792512159661822,
+          "upperarm_roll_joint": -0.013585057565241284,
+          "elbow_flex_joint": 1.2761527900374645,
+          "forearm_roll_joint": 0.22891095845872064,
+          "wrist_flex_joint": 0.0582125023742487,
+          "wrist_roll_joint": 0.03840941891232885
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.23413163012035398,
+          "shoulder_lift_joint": 0.2528315539106865,
+          "upperarm_roll_joint": 0.032552699641577046,
+          "elbow_flex_joint": 1.2576468558391218,
+          "forearm_roll_joint": -0.4827618515414387,
+          "wrist_flex_joint": 0.06793327498884996,
+          "wrist_roll_joint": 0.7077989655586528
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.23983674518426185,
+          "shoulder_lift_joint": 0.26725039021215796,
+          "upperarm_roll_joint": 0.023795397562798803,
+          "elbow_flex_joint": 1.2389527362585526,
+          "forearm_roll_joint": -0.34202358216042406,
+          "wrist_flex_joint": 0.06847601468764503,
+          "wrist_roll_joint": 0.5748346390777636
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.24578499596808756,
+          "shoulder_lift_joint": 0.28182141370062447,
+          "upperarm_roll_joint": 0.01455151975453033,
+          "elbow_flex_joint": 1.2198961673157236,
+          "forearm_roll_joint": -0.1998919076355758,
+          "wrist_flex_joint": 0.07044875468339339,
+          "wrist_roll_joint": 0.44114700624740866
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2701741952409863,
+          "shoulder_lift_joint": 0.2967893541551314,
+          "upperarm_roll_joint": -0.024188004827938064,
+          "elbow_flex_joint": 1.2004019415583758,
+          "forearm_roll_joint": 0.30510509297206445,
+          "wrist_flex_joint": 0.07706950365025252,
+          "wrist_roll_joint": -0.027005090269377918
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.26378038005750143,
+          "shoulder_lift_joint": 0.31155840604726526,
+          "upperarm_roll_joint": -0.014114537511776121,
+          "elbow_flex_joint": 1.1806100249111446,
+          "forearm_roll_joint": 0.16947602619541083,
+          "wrist_flex_joint": 0.07973645807395928,
+          "wrist_roll_joint": 0.09915958498085842
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.25720533083647124,
+          "shoulder_lift_joint": 0.32652738342393167,
+          "upperarm_roll_joint": -0.0035894175053300505,
+          "elbow_flex_joint": 1.1604031588507102,
+          "forearm_roll_joint": 0.04056448539774606,
+          "wrist_flex_joint": 0.0839325607887992,
+          "wrist_roll_joint": 0.21793481861253178
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.24974466516679897,
+          "shoulder_lift_joint": 0.34172199382935303,
+          "upperarm_roll_joint": 0.00856946163298939,
+          "elbow_flex_joint": 1.1397587217999736,
+          "forearm_roll_joint": -0.09028616246576021,
+          "wrist_flex_joint": 0.08966718871625615,
+          "wrist_roll_joint": 0.33679829373553594
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2573033342468886,
+          "shoulder_lift_joint": 0.3570086938485107,
+          "upperarm_roll_joint": -0.0038207502791623906,
+          "elbow_flex_joint": 1.1186930411038023,
+          "forearm_roll_joint": 0.03768513548752528,
+          "wrist_flex_joint": 0.09515931323218797,
+          "wrist_roll_joint": 0.2211237895078283
+        }
+      },
+      {
+        "stage": "close",
+        "target_joints": {
+          "r_gripper_finger_joint": 0.0,
+          "l_gripper_finger_joint": 0.0
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.27529383971961635,
+          "shoulder_lift_joint": 0.3262879732662267,
+          "upperarm_roll_joint": -0.03287003910985906,
+          "elbow_flex_joint": 1.1611878264926312,
+          "forearm_roll_joint": 0.3587446020144155,
+          "wrist_flex_joint": 0.08878156134491283,
+          "wrist_roll_joint": -0.07161615791363365
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2924551519285669,
+          "shoulder_lift_joint": 0.29669163512869257,
+          "upperarm_roll_joint": -0.05966277538389982,
+          "elbow_flex_joint": 1.2018106343098152,
+          "forearm_roll_joint": 0.6724232244457459,
+          "wrist_flex_joint": 0.09167387930563309,
+          "wrist_roll_joint": -0.3604567086157345
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.31198109904101634,
+          "shoulder_lift_joint": 0.2684010570288213,
+          "upperarm_roll_joint": -0.08951925314503748,
+          "elbow_flex_joint": 1.2406484010862107,
+          "forearm_roll_joint": 0.9591614904499438,
+          "wrist_flex_joint": 0.10548166558326681,
+          "wrist_roll_joint": -0.6207590009767151
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.3481273941297413,
+          "shoulder_lift_joint": 0.24411661032365914,
+          "upperarm_roll_joint": -0.1447653416579461,
+          "elbow_flex_joint": 1.2771307904949856,
+          "forearm_roll_joint": 1.2494987692847854,
+          "wrist_flex_joint": 0.14807338026027467,
+          "wrist_roll_joint": -0.8628382857853654
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.36186354155729633,
+          "shoulder_lift_joint": 0.21739582736112892,
+          "upperarm_roll_joint": -0.16453100513292426,
+          "elbow_flex_joint": 1.3129846198304131,
+          "forearm_roll_joint": 1.3431982206187216,
+          "wrist_flex_joint": 0.16491470009860568,
+          "wrist_roll_joint": -0.942517640536246
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.38451409713180984,
+          "shoulder_lift_joint": 0.19358114107192426,
+          "upperarm_roll_joint": -0.19796861936829233,
+          "elbow_flex_joint": 1.34693889056433,
+          "forearm_roll_joint": 1.436806579660517,
+          "wrist_flex_joint": 0.19600254930212135,
+          "wrist_roll_joint": -1.011138553022571
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.41398218045383917,
+          "shoulder_lift_joint": 0.17319576930214234,
+          "upperarm_roll_joint": -0.24180910983934034,
+          "elbow_flex_joint": 1.3789448637380262,
+          "forearm_roll_joint": 1.5149341201886806,
+          "wrist_flex_joint": 0.23850013293236655,
+          "wrist_roll_joint": -1.0568508393964087
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.4567507903336972,
+          "shoulder_lift_joint": 0.16016163470232092,
+          "upperarm_roll_joint": -0.30627573222087745,
+          "elbow_flex_joint": 1.4081408325658837,
+          "forearm_roll_joint": 1.5874111497494174,
+          "wrist_flex_joint": 0.30227413188799385,
+          "wrist_roll_joint": -1.0810609297531824
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.5179344805020631,
+          "shoulder_lift_joint": 0.1611684504508567,
+          "upperarm_roll_joint": -0.4001996661071741,
+          "elbow_flex_joint": 1.4331104269188206,
+          "forearm_roll_joint": 1.6594585632991656,
+          "wrist_flex_joint": 0.3963670675991603,
+          "wrist_roll_joint": -1.0811517394965802
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.5191259406948596,
+          "shoulder_lift_joint": 0.1331759581897369,
+          "upperarm_roll_joint": -0.4004648607898604,
+          "elbow_flex_joint": 1.463944402622498,
+          "forearm_roll_joint": 1.6603199115025715,
+          "wrist_flex_joint": 0.398404225883065,
+          "wrist_roll_joint": -1.0926020605373075
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.5244155812345834,
+          "shoulder_lift_joint": 0.1076251336558651,
+          "upperarm_roll_joint": -0.4075812394724713,
+          "elbow_flex_joint": 1.4932545443660286,
+          "forearm_roll_joint": 1.6628675323910236,
+          "wrist_flex_joint": 0.4069090712877986,
+          "wrist_roll_joint": -1.1002404233988836
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.5267546802862191,
+          "shoulder_lift_joint": 0.08050305123954345,
+          "upperarm_roll_joint": -0.41044823979086453,
+          "elbow_flex_joint": 1.5219930156056893,
+          "forearm_roll_joint": 1.6603990509544329,
+          "wrist_flex_joint": 0.41078600930712084,
+          "wrist_roll_joint": -1.106745642390299
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.5114872347284103,
+          "shoulder_lift_joint": 0.08268165258884082,
+          "upperarm_roll_joint": -0.4156815019815629,
+          "elbow_flex_joint": 1.5276470821442132,
+          "forearm_roll_joint": 1.677685271161137,
+          "wrist_flex_joint": 0.4166989519816304,
+          "wrist_roll_joint": -1.1396761203730867
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.49615790244889885,
+          "shoulder_lift_joint": 0.08502115156655692,
+          "upperarm_roll_joint": -0.4212051834106634,
+          "elbow_flex_joint": 1.5326498739518948,
+          "forearm_roll_joint": 1.693346470261418,
+          "wrist_flex_joint": 0.42296096926968396,
+          "wrist_roll_joint": -1.1708698252305614
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.4807660822379466,
+          "shoulder_lift_joint": 0.087509433362469,
+          "upperarm_roll_joint": -0.427003347964471,
+          "elbow_flex_joint": 1.5370009366067194,
+          "forearm_roll_joint": 1.707394821235934,
+          "wrist_flex_joint": 0.4295257003060963,
+          "wrist_roll_joint": -1.2003374379097107
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.4653132344901193,
+          "shoulder_lift_joint": 0.09013597821873294,
+          "upperarm_roll_joint": -0.43306316906621395,
+          "elbow_flex_joint": 1.540703354395325,
+          "forearm_roll_joint": 1.7198707518810294,
+          "wrist_flex_joint": 0.43635315855766355,
+          "wrist_roll_joint": -1.2281151976433964
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.44980200232927986,
+          "shoulder_lift_joint": 0.09289139684551706,
+          "upperarm_roll_joint": -0.4393737050548875,
+          "elbow_flex_joint": 1.543759853045811,
+          "forearm_roll_joint": 1.7308231314095404,
+          "wrist_flex_joint": 0.4434081261159065,
+          "wrist_roll_joint": -1.2542456232650132
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.43445508410205064,
+          "shoulder_lift_joint": 0.09590651612061005,
+          "upperarm_roll_joint": -0.44626408779470106,
+          "elbow_flex_joint": 1.546141414876979,
+          "forearm_roll_joint": 1.740449420450591,
+          "wrist_flex_joint": 0.45100782261512684,
+          "wrist_roll_joint": -1.2786387382153734
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.41902647137688126,
+          "shoulder_lift_joint": 0.09901967351797095,
+          "upperarm_roll_joint": -0.45333934180644364,
+          "elbow_flex_joint": 1.5478852030482344,
+          "forearm_roll_joint": 1.7486401544248766,
+          "wrist_flex_joint": 0.45872904003223186,
+          "wrist_roll_joint": -1.3014913878617949
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.40348500830256734,
+          "shoulder_lift_joint": 0.10219977227556445,
+          "upperarm_roll_joint": -0.46053699361265255,
+          "elbow_flex_joint": 1.5489985940519908,
+          "forearm_roll_joint": 1.75543940667809,
+          "wrist_flex_joint": 0.4664913148553809,
+          "wrist_roll_joint": -1.3228833285056671
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.38781161751997156,
+          "shoulder_lift_joint": 0.10542284443167572,
+          "upperarm_roll_joint": -0.4678130703732625,
+          "elbow_flex_joint": 1.5494872764335494,
+          "forearm_roll_joint": 1.7608990716253614,
+          "wrist_flex_joint": 0.47423573250929907,
+          "wrist_roll_joint": -1.3428871596008345
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.37199491984389377,
+          "shoulder_lift_joint": 0.10866947649980338,
+          "upperarm_roll_joint": -0.47513512978097994,
+          "elbow_flex_joint": 1.5493558336391113,
+          "forearm_roll_joint": 1.7650735873686796,
+          "wrist_flex_joint": 0.48191777687622817,
+          "wrist_roll_joint": -1.3615687161914385
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.35576208069153836,
+          "shoulder_lift_joint": 0.1117384048527194,
+          "upperarm_roll_joint": -0.4820638791244622,
+          "elbow_flex_joint": 1.5486491501301798,
+          "forearm_roll_joint": 1.767847461905569,
+          "wrist_flex_joint": 0.4890747167557959,
+          "wrist_roll_joint": -1.3791694591977857
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.3393949138873074,
+          "shoulder_lift_joint": 0.1148075636972901,
+          "upperarm_roll_joint": -0.489019498489475,
+          "elbow_flex_joint": 1.5473275845938124,
+          "forearm_roll_joint": 1.7694481178226915,
+          "wrist_flex_joint": 0.49613461789560387,
+          "wrist_roll_joint": -1.3955479766380365
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.32290201403601876,
+          "shoulder_lift_joint": 0.11787216708952844,
+          "upperarm_roll_joint": -0.4959989585553708,
+          "elbow_flex_joint": 1.5453922881007074,
+          "forearm_roll_joint": 1.7699286213015464,
+          "wrist_flex_joint": 0.5030908958032224,
+          "wrist_roll_joint": -1.4107435957335255
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.30629269684664895,
+          "shoulder_lift_joint": 0.1209288680130911,
+          "upperarm_roll_joint": -0.5030003365773456,
+          "elbow_flex_joint": 1.5428440604697522,
+          "forearm_roll_joint": 1.769339789159256,
+          "wrist_flex_joint": 0.5099402640435114,
+          "wrist_roll_joint": -1.4247921526353668
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2895767427075615,
+          "shoulder_lift_joint": 0.12397556755197628,
+          "upperarm_roll_joint": -0.5100225117186376,
+          "elbow_flex_joint": 1.5396833780402095,
+          "forearm_roll_joint": 1.7677302104572352,
+          "wrist_flex_joint": 0.5166822668389277,
+          "wrist_roll_joint": -1.4377263643043212
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2727641926570233,
+          "shoulder_lift_joint": 0.1270113345660752,
+          "upperarm_roll_joint": -0.5170649712106337,
+          "elbow_flex_joint": 1.5359104016804237,
+          "forearm_roll_joint": 1.7651464295629384,
+          "wrist_flex_joint": 0.5233189296778771,
+          "wrist_roll_joint": -1.4495762198478737
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2558651694399297,
+          "shoulder_lift_joint": 0.13003632970860007,
+          "upperarm_roll_joint": -0.5241276589313477,
+          "elbow_flex_joint": 1.531524979413305,
+          "forearm_roll_joint": 1.7616331487305203,
+          "wrist_flex_joint": 0.5298544527717922,
+          "wrist_roll_joint": -1.4603693621392189
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.23888975013056837,
+          "shoulder_lift_joint": 0.13305175579362807,
+          "upperarm_roll_joint": -0.5312109057236228,
+          "elbow_flex_joint": 1.5265266405837026,
+          "forearm_roll_joint": 1.7572334617351688,
+          "wrist_flex_joint": 0.5362949882567877,
+          "wrist_roll_joint": -1.4701314341264753
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.22184784029690818,
+          "shoulder_lift_joint": 0.13605979940424434,
+          "upperarm_roll_joint": -0.5383153625547328,
+          "elbow_flex_joint": 1.5209145877955967,
+          "forearm_roll_joint": 1.7519890738862527,
+          "wrist_flex_joint": 0.5426484191908103,
+          "wrist_roll_joint": -1.4788864118590268
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.20474638332049008,
+          "shoulder_lift_joint": 0.13906142415438708,
+          "upperarm_roll_joint": -0.5454375911609716,
+          "elbow_flex_joint": 1.5146881464582382,
+          "forearm_roll_joint": 1.7459381619222656,
+          "wrist_flex_joint": 0.5489196911276453,
+          "wrist_roll_joint": -1.486658426201893
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.18759446636444738,
+          "shoulder_lift_joint": 0.14206038538812546,
+          "upperarm_roll_joint": -0.5525784010579747,
+          "elbow_flex_joint": 1.5078458687570047,
+          "forearm_roll_joint": 1.7391197798063558,
+          "wrist_flex_joint": 0.5551192387446936,
+          "wrist_roll_joint": -1.493468889079386
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.17040077975932222,
+          "shoulder_lift_joint": 0.1450613049494578,
+          "upperarm_roll_joint": -0.5597389277987506,
+          "elbow_flex_joint": 1.5003859200991774,
+          "forearm_roll_joint": 1.7315721744211732,
+          "wrist_flex_joint": 0.5612587906445627,
+          "wrist_roll_joint": -1.4993382895090899
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.15317320272261972,
+          "shoulder_lift_joint": 0.14806933779446674,
+          "upperarm_roll_joint": -0.5669200714245373,
+          "elbow_flex_joint": 1.4923061143150687,
+          "forearm_roll_joint": 1.7233326178789277,
+          "wrist_flex_joint": 0.5673506471497144,
+          "wrist_roll_joint": -1.5042865810291466
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.1359187827557534,
+          "shoulder_lift_joint": 0.1510901427740038,
+          "upperarm_roll_joint": -0.5741225624277525,
+          "elbow_flex_joint": 1.483603878157331,
+          "forearm_roll_joint": 1.7144375285995073,
+          "wrist_flex_joint": 0.573407606696893,
+          "wrist_roll_joint": -1.5083333011150517
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.11864370827217832,
+          "shoulder_lift_joint": 0.15412984607844665,
+          "upperarm_roll_joint": -0.5813470114329088,
+          "elbow_flex_joint": 1.474276213403922,
+          "forearm_roll_joint": 1.7049225620088915,
+          "wrist_flex_joint": 0.5794428791958186,
+          "wrist_roll_joint": -1.5114976691422166
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.10135326504962804,
+          "shoulder_lift_joint": 0.15719498829932266,
+          "upperarm_roll_joint": -0.5885939254793272,
+          "elbow_flex_joint": 1.4643196569556425,
+          "forearm_roll_joint": 1.6948226555025432,
+          "wrist_flex_joint": 0.5854699703682261,
+          "wrist_roll_joint": -1.5137986629367544
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.08405179203134143,
+          "shoulder_lift_joint": 0.16029246849400408,
+          "upperarm_roll_joint": -0.5958637157743689,
+          "elbow_flex_joint": 1.4537302363122848,
+          "forearm_roll_joint": 1.6841720424977678,
+          "wrist_flex_joint": 0.59150256399934,
+          "wrist_roll_joint": -1.5152550664703857
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.07908123615010104,
+          "shoulder_lift_joint": 0.1839244898966953,
+          "upperarm_roll_joint": -0.5896625786857848,
+          "elbow_flex_joint": 1.4261557384018315,
+          "forearm_roll_joint": 1.6858957596723343,
+          "wrist_flex_joint": 0.5827747776884401,
+          "wrist_roll_joint": -1.507545839359245
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.07402066338208077,
+          "shoulder_lift_joint": 0.20771345380290987,
+          "upperarm_roll_joint": -0.5838827417422597,
+          "elbow_flex_joint": 1.397621720482281,
+          "forearm_roll_joint": 1.686085192762496,
+          "wrist_flex_joint": 0.5740326797273977,
+          "wrist_roll_joint": -1.4983930917460653
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.06888691473495807,
+          "shoulder_lift_joint": 0.2317087799873155,
+          "upperarm_roll_joint": -0.5785947981515944,
+          "elbow_flex_joint": 1.368087878295767,
+          "forearm_roll_joint": 1.6847061934859577,
+          "wrist_flex_joint": 0.5653428113537983,
+          "wrist_roll_joint": -1.487692292287145
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.06389008600917556,
+          "shoulder_lift_joint": 0.2561247324250494,
+          "upperarm_roll_joint": -0.5742221016571614,
+          "elbow_flex_joint": 1.3374726354119733,
+          "forearm_roll_joint": 1.6819958923041585,
+          "wrist_flex_joint": 0.5571013517324266,
+          "wrist_roll_joint": -1.4752589363149555
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.05888754937332226,
+          "shoulder_lift_joint": 0.2808774033329977,
+          "upperarm_roll_joint": -0.5705731837067366,
+          "elbow_flex_joint": 1.3057512987353397,
+          "forearm_roll_joint": 1.6777235187397714,
+          "wrist_flex_joint": 0.5491114272535994,
+          "wrist_roll_joint": -1.4610282131273635
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.053881191486608054,
+          "shoulder_lift_joint": 0.30601314286691406,
+          "upperarm_roll_joint": -0.5677246782763955,
+          "elbow_flex_joint": 1.272863897310925,
+          "forearm_roll_joint": 1.6718520068677254,
+          "wrist_flex_joint": 0.5414311960365068,
+          "wrist_roll_joint": -1.44487288273985
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.048879712230605096,
+          "shoulder_lift_joint": 0.33159012462827575,
+          "upperarm_roll_joint": -0.5657824810542332,
+          "elbow_flex_joint": 1.2387388313479535,
+          "forearm_roll_joint": 1.6643637916502376,
+          "wrist_flex_joint": 0.5341397959428148,
+          "wrist_roll_joint": -1.4266538687288337
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.04388453890611815,
+          "shoulder_lift_joint": 0.35766830091657187,
+          "upperarm_roll_joint": -0.5648613716175388,
+          "elbow_flex_joint": 1.2032932609043103,
+          "forearm_roll_joint": 1.6552452776847342,
+          "wrist_flex_joint": 0.5273158838436054,
+          "wrist_roll_joint": -1.406225275853793
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.038890490922607934,
+          "shoulder_lift_joint": 0.3843123199679215,
+          "upperarm_roll_joint": -0.5650924950282568,
+          "elbow_flex_joint": 1.1664302293574051,
+          "forearm_roll_joint": 1.6444928279236326,
+          "wrist_flex_joint": 0.5210416838760198,
+          "wrist_roll_joint": -1.3834337192242934
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.03388269049054324,
+          "shoulder_lift_joint": 0.41159197870189074,
+          "upperarm_roll_joint": -0.5666259452056063,
+          "elbow_flex_joint": 1.1280356488083667,
+          "forearm_roll_joint": 1.6321140111366013,
+          "wrist_flex_joint": 0.5154016261342038,
+          "wrist_roll_joint": -1.358118177333926
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.02882854724471062,
+          "shoulder_lift_joint": 0.43957967516531,
+          "upperarm_roll_joint": -0.569626118098136,
+          "elbow_flex_joint": 1.0879750331064018,
+          "forearm_roll_joint": 1.6181197056089156,
+          "wrist_flex_joint": 0.5104742974664839,
+          "wrist_roll_joint": -1.3301093071472885
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.023666756279365556,
+          "shoulder_lift_joint": 0.4683467118353427,
+          "upperarm_roll_joint": -0.5742631545406671,
+          "elbow_flex_joint": 1.046089199605056,
+          "forearm_roll_joint": 1.6025072807081016,
+          "wrist_flex_joint": 0.5063216424872712,
+          "wrist_roll_joint": -1.2992257546224704
+        }
+      },
+      {
+        "stage": "release",
+        "target_joints": {
+          "r_gripper_finger_joint": 0.05,
+          "l_gripper_finger_joint": 0.05
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.029208720516415078,
+          "shoulder_lift_joint": 0.4390542729491975,
+          "upperarm_roll_joint": -0.5700366439327271,
+          "elbow_flex_joint": 1.0889679483530261,
+          "forearm_roll_joint": 1.6189888243384452,
+          "wrist_flex_joint": 0.5109962683269459,
+          "wrist_roll_joint": -1.3307968646399095
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.03450048562147403,
+          "shoulder_lift_joint": 0.410466141916899,
+          "upperarm_roll_joint": -0.5672231685118011,
+          "elbow_flex_joint": 1.1299694701791683,
+          "forearm_roll_joint": 1.6334593394801498,
+          "wrist_flex_joint": 0.5162603428909481,
+          "wrist_roll_joint": -1.3593834644345555
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.039764533929956616,
+          "shoulder_lift_joint": 0.38263550116408573,
+          "upperarm_roll_joint": -0.5659722305441741,
+          "elbow_flex_joint": 1.1692225888029375,
+          "forearm_roll_joint": 1.6462415625985791,
+          "wrist_flex_joint": 0.5223033753952501,
+          "wrist_roll_joint": -1.3851337625756353
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.045028916889396024,
+          "shoulder_lift_joint": 0.35548068740799854,
+          "upperarm_roll_joint": -0.56609667688092,
+          "elbow_flex_joint": 1.2068718224321204,
+          "forearm_roll_joint": 1.6573123999967683,
+          "wrist_flex_joint": 0.5290313533148446,
+          "wrist_roll_joint": -1.4082314819601345
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.05087798201282816,
+          "shoulder_lift_joint": 0.32939227711448976,
+          "upperarm_roll_joint": -0.5684913672498989,
+          "elbow_flex_joint": 1.2429365541325883,
+          "forearm_roll_joint": 1.667577957949303,
+          "wrist_flex_joint": 0.5372949908316111,
+          "wrist_roll_joint": -1.4286730725411887
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.0561389912113697,
+          "shoulder_lift_joint": 0.30334646969147383,
+          "upperarm_roll_joint": -0.5708248192952652,
+          "elbow_flex_joint": 1.2777296149284751,
+          "forearm_roll_joint": 1.6751155163487912,
+          "wrist_flex_joint": 0.5450666297060776,
+          "wrist_roll_joint": -1.446980295409449
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.06138732042837742,
+          "shoulder_lift_joint": 0.27774570977140367,
+          "upperarm_roll_joint": -0.5740644045210651,
+          "elbow_flex_joint": 1.311235306206025,
+          "forearm_roll_joint": 1.6809261620846132,
+          "wrist_flex_joint": 0.5532097409803648,
+          "wrist_roll_joint": -1.4631489299931482
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.0666161463954273,
+          "shoulder_lift_joint": 0.25253029910455704,
+          "upperarm_roll_joint": -0.5781054085367414,
+          "elbow_flex_joint": 1.3435284618804009,
+          "forearm_roll_joint": 1.6850400387675157,
+          "wrist_flex_joint": 0.561644670027316,
+          "wrist_roll_joint": -1.4773289072430364
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.07182123680361231,
+          "shoulder_lift_joint": 0.22764912211395266,
+          "upperarm_roll_joint": -0.5828652141175357,
+          "elbow_flex_joint": 1.3746722782235126,
+          "forearm_roll_joint": 1.6874994528078409,
+          "wrist_flex_joint": 0.5703062918524132,
+          "wrist_roll_joint": -1.4896579902305471
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.0770003975087342,
+          "shoulder_lift_joint": 0.20305804523923277,
+          "upperarm_roll_joint": -0.5882780769835729,
+          "elbow_flex_joint": 1.4047202407742856,
+          "forearm_roll_joint": 1.6883533296155906,
+          "wrist_flex_joint": 0.5791414898584414,
+          "wrist_roll_joint": -1.500261861594753
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.08215421504201911,
+          "shoulder_lift_joint": 0.17871971582467566,
+          "upperarm_roll_joint": -0.5942933070517165,
+          "elbow_flex_joint": 1.4337174066941303,
+          "forearm_roll_joint": 1.687654961550678,
+          "wrist_flex_joint": 0.5881091381294311,
+          "wrist_roll_joint": -1.5092541192885527
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.08728610207592087,
+          "shoulder_lift_joint": 0.1546030368443357,
+          "upperarm_roll_joint": -0.6008730010815965,
+          "elbow_flex_joint": 1.4617015225609824,
+          "forearm_roll_joint": 1.6854598637390354,
+          "wrist_flex_joint": 0.5971792105488224,
+          "wrist_roll_joint": -1.5167368326163697
+        }
+      },
+      {
+        "stage": "base retreat",
+        "translation_xy_m": [
+          -0.91,
+          0.0
+        ]
+      }
+    ],
+    "initial_joints": {
+      "root_x_axis_joint": 0.0,
+      "root_y_axis_joint": 0.0,
+      "root_z_rotation_joint": 0.0,
+      "torso_lift_joint": 0.386,
+      "head_pan_joint": 0.0,
+      "shoulder_pan_joint": -0.37,
+      "head_tilt_joint": 0.562,
+      "shoulder_lift_joint": -1.032,
+      "upperarm_roll_joint": 0.695,
+      "elbow_flex_joint": 0.955,
+      "forearm_roll_joint": -0.1,
+      "wrist_flex_joint": 2.077,
+      "wrist_roll_joint": 0.0,
+      "r_gripper_finger_joint": 0.015,
+      "l_gripper_finger_joint": 0.015
+    },
+    "root_pose": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        1.7645499999999998
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.41000000000000036
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "initial_cube_pose": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        2.2591
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.5304
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.02
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "urdf": "/sfs/gpfs/tardis/home/xdz3ke/.conda/envs/walking-accessibility-py311/lib/python3.11/site-packages/mani_skill/assets/robots/fetch/fetch.urdf",
+    "samples": 1269,
+    "status": "passed",
+    "reason": "Nominal sampled trajectory passed",
+    "duration_s": 2.725369690990192
+  },
+  {
+    "action": {
+      "object_id": "cube",
+      "destination_id": "cube@2.020,0.270",
+      "destination_xy_m": [
+        2.02,
+        0.27
+      ]
+    },
+    "scope": "sampled_nominal_articulated_environment_and_payload",
+    "trajectory": [
+      {
+        "stage": "open and lower torso",
+        "target_joints": {
+          "r_gripper_finger_joint": 0.05,
+          "l_gripper_finger_joint": 0.05,
+          "torso_lift_joint": 0.005
+        }
+      },
+      {
+        "stage": "approach",
+        "target_joints": {
+          "shoulder_pan_joint": 0.3893326803192934,
+          "shoulder_lift_joint": 0.19499495943688616,
+          "upperarm_roll_joint": -0.5778576137485579,
+          "elbow_flex_joint": 0.8365101402031254,
+          "forearm_roll_joint": 0.9214846486681254,
+          "wrist_flex_joint": 0.7379759756497889,
+          "wrist_roll_joint": -0.2575112036649444
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.3877339767014121,
+          "shoulder_lift_joint": 0.21030979348883364,
+          "upperarm_roll_joint": -0.5834753715278433,
+          "elbow_flex_joint": 0.8186860917030581,
+          "forearm_roll_joint": 0.9260513677782397,
+          "wrist_flex_joint": 0.7397661795775553,
+          "wrist_roll_joint": -0.2517773484152095
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.37414399443654456,
+          "shoulder_lift_joint": 0.21588664599419874,
+          "upperarm_roll_joint": -0.5493475549173235,
+          "elbow_flex_joint": 0.8024118361976619,
+          "forearm_roll_joint": 0.8761447521095563,
+          "wrist_flex_joint": 0.7259377339403389,
+          "wrist_roll_joint": -0.2269505321234903
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.35457655037903507,
+          "shoulder_lift_joint": 0.2180975669052233,
+          "upperarm_roll_joint": -0.4956048556414255,
+          "elbow_flex_joint": 0.7863683423628507,
+          "forearm_roll_joint": 0.7971002230640376,
+          "wrist_flex_joint": 0.7063558908399461,
+          "wrist_roll_joint": -0.19062702522413683
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.32639160067614315,
+          "shoulder_lift_joint": 0.21699678121463228,
+          "upperarm_roll_joint": -0.41437814610267365,
+          "elbow_flex_joint": 0.7705855789809234,
+          "forearm_roll_joint": 0.674804807402735,
+          "wrist_flex_joint": 0.6807072079059835,
+          "wrist_roll_joint": -0.13547510685117287
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.3009040709303575,
+          "shoulder_lift_joint": 0.2207047163120322,
+          "upperarm_roll_joint": -0.3421517868047605,
+          "elbow_flex_joint": 0.7531656931496098,
+          "forearm_roll_joint": 0.5611504010663639,
+          "wrist_flex_joint": 0.6626189334899203,
+          "wrist_roll_joint": -0.08135804450697995
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2758720839558799,
+          "shoulder_lift_joint": 0.22741125232285594,
+          "upperarm_roll_joint": -0.2708038160940269,
+          "elbow_flex_joint": 0.7344149479208596,
+          "forearm_roll_joint": 0.44557748574166667,
+          "wrist_flex_joint": 0.6494055040076654,
+          "wrist_roll_joint": -0.025106189468347046
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.25130987097902974,
+          "shoulder_lift_joint": 0.23695978052712063,
+          "upperarm_roll_joint": -0.19961773663472934,
+          "elbow_flex_joint": 0.7142748499134146,
+          "forearm_roll_joint": 0.3281843855131813,
+          "wrist_flex_joint": 0.6410161966677812,
+          "wrist_roll_joint": 0.03234937217990184
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2342320968081327,
+          "shoulder_lift_joint": 0.2505288176385761,
+          "upperarm_roll_joint": -0.15020087497829573,
+          "elbow_flex_joint": 0.6923505902309702,
+          "forearm_roll_joint": 0.2453024783012525,
+          "wrist_flex_joint": 0.6396742122509861,
+          "wrist_roll_joint": 0.0735229309849809
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.216740956728917,
+          "shoulder_lift_joint": 0.26554818607099845,
+          "upperarm_roll_joint": -0.09732952911383645,
+          "elbow_flex_joint": 0.6691881742764583,
+          "forearm_roll_joint": 0.15749584352462465,
+          "wrist_flex_joint": 0.6408138564205845,
+          "wrist_roll_joint": 0.11573592391701902
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.19989858296301893,
+          "shoulder_lift_joint": 0.28226872860552055,
+          "upperarm_roll_joint": -0.043840341498845976,
+          "elbow_flex_joint": 0.6446244108774727,
+          "forearm_roll_joint": 0.07008688489285042,
+          "wrist_flex_joint": 0.6448263106444808,
+          "wrist_roll_joint": 0.15607001869323914
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.1841091071807125,
+          "shoulder_lift_joint": 0.30068584770588147,
+          "upperarm_roll_joint": 0.00948100008452485,
+          "elbow_flex_joint": 0.6185431574629646,
+          "forearm_roll_joint": -0.01493212113763088,
+          "wrist_flex_joint": 0.6516081655900925,
+          "wrist_roll_joint": 0.19317398665664434
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.19902915947852784,
+          "shoulder_lift_joint": 0.3203931774532623,
+          "upperarm_roll_joint": -0.044139133809754386,
+          "elbow_flex_joint": 0.590903423503474,
+          "forearm_roll_joint": 0.06832894729030506,
+          "wrist_flex_joint": 0.6603398888600318,
+          "wrist_roll_joint": 0.15894176321585035
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.18618712123296155,
+          "shoulder_lift_joint": 0.3401302258433515,
+          "upperarm_roll_joint": 0.002455060560322917,
+          "elbow_flex_joint": 0.5618607441169979,
+          "forearm_roll_joint": -0.0037326218391443102,
+          "wrist_flex_joint": 0.6688079998704165,
+          "wrist_roll_joint": 0.18829656396094152
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.1974703072345659,
+          "shoulder_lift_joint": 0.3613194631014964,
+          "upperarm_roll_joint": -0.042363496893484405,
+          "elbow_flex_joint": 0.5308228192235415,
+          "forearm_roll_joint": 0.06309776853730843,
+          "wrist_flex_joint": 0.6793305848829704,
+          "wrist_roll_joint": 0.1633386495044353
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.18650725373584365,
+          "shoulder_lift_joint": 0.38292478463460716,
+          "upperarm_roll_joint": 0.0013876251930203553,
+          "elbow_flex_joint": 0.4977633485618264,
+          "forearm_roll_joint": -0.0020218117279128525,
+          "wrist_flex_joint": 0.6901087721647364,
+          "wrist_roll_joint": 0.18754796306575253
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.19875539702877182,
+          "shoulder_lift_joint": 0.4064245872148695,
+          "upperarm_roll_joint": -0.053949796456397615,
+          "elbow_flex_joint": 0.46188924786553975,
+          "forearm_roll_joint": 0.07665156053240467,
+          "wrist_flex_joint": 0.7034037780049802,
+          "wrist_roll_joint": 0.16159487681329507
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.18802566467831006,
+          "shoulder_lift_joint": 0.4306466314282288,
+          "upperarm_roll_joint": -0.005844377924299958,
+          "elbow_flex_joint": 0.4229357630005502,
+          "forearm_roll_joint": 0.008079766494552621,
+          "wrist_flex_joint": 0.7172235871472611,
+          "wrist_roll_joint": 0.18437623404390113
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.177435703905298,
+          "shoulder_lift_joint": 0.4575650076982079,
+          "upperarm_roll_joint": 0.05118068334123844,
+          "elbow_flex_joint": 0.379491855626263,
+          "forearm_roll_joint": -0.06854104412498033,
+          "wrist_flex_joint": 0.7343894448579065,
+          "wrist_roll_joint": 0.20571968354061662
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.18601011117670418,
+          "shoulder_lift_joint": 0.48670429909791124,
+          "upperarm_roll_joint": 0.005134281670266862,
+          "elbow_flex_joint": 0.3302289615320257,
+          "forearm_roll_joint": -0.006630145603110856,
+          "wrist_flex_joint": 0.7538684464520461,
+          "wrist_roll_joint": 0.18844242882725348
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.19524398262519654,
+          "shoulder_lift_joint": 0.5208090135438261,
+          "upperarm_roll_joint": -0.06323490727350084,
+          "elbow_flex_joint": 0.27157652122674836,
+          "forearm_roll_joint": 0.07809375786281751,
+          "wrist_flex_joint": 0.7790727362255491,
+          "wrist_roll_joint": 0.17111551999582647
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.18504783486450765,
+          "shoulder_lift_joint": 0.5625205596558709,
+          "upperarm_roll_joint": 0.018532749919417328,
+          "elbow_flex_joint": 0.1957739420358346,
+          "forearm_roll_joint": -0.021593155888967926,
+          "wrist_flex_joint": 0.8125410198805827,
+          "wrist_roll_joint": 0.19001301599356657
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.18797031226008476,
+          "shoulder_lift_joint": 0.6371044335803049,
+          "upperarm_roll_joint": -0.04437312394135131,
+          "elbow_flex_joint": 0.051583358554609854,
+          "forearm_roll_joint": 0.04619661405722104,
+          "wrist_flex_joint": 0.882159532201494,
+          "wrist_roll_joint": 0.1850081142398228
+        }
+      }
+    ],
+    "initial_joints": {
+      "root_x_axis_joint": 0.0,
+      "root_y_axis_joint": 0.0,
+      "root_z_rotation_joint": 0.0,
+      "torso_lift_joint": 0.386,
+      "head_pan_joint": 0.0,
+      "shoulder_pan_joint": -0.37,
+      "head_tilt_joint": 0.562,
+      "shoulder_lift_joint": -1.032,
+      "upperarm_roll_joint": 0.695,
+      "elbow_flex_joint": 0.955,
+      "forearm_roll_joint": -0.1,
+      "wrist_flex_joint": 2.077,
+      "wrist_roll_joint": 0.0,
+      "r_gripper_finger_joint": 0.015,
+      "l_gripper_finger_joint": 0.015
+    },
+    "root_pose": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        1.5895499999999998
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.41000000000000036
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "initial_cube_pose": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        2.2591
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.5304
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.02
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "urdf": "/sfs/gpfs/tardis/home/xdz3ke/.conda/envs/walking-accessibility-py311/lib/python3.11/site-packages/mani_skill/assets/robots/fetch/fetch.urdf",
+    "status": "rejected",
+    "reason": "IK failed: no accurate pose solution found; no motion sent.",
+    "duration_s": 1.447535645987955
+  },
+  {
+    "action": {
+      "object_id": "cube",
+      "destination_id": "cube@2.520,0.270",
+      "destination_xy_m": [
+        2.52,
+        0.27
+      ]
+    },
+    "scope": "sampled_nominal_articulated_environment_and_payload",
+    "trajectory": [
+      {
+        "stage": "open and lower torso",
+        "target_joints": {
+          "r_gripper_finger_joint": 0.05,
+          "l_gripper_finger_joint": 0.05,
+          "torso_lift_joint": 0.005
+        }
+      },
+      {
+        "stage": "approach",
+        "target_joints": {
+          "shoulder_pan_joint": 0.30036005208214955,
+          "shoulder_lift_joint": -0.041883002605617815,
+          "upperarm_roll_joint": -0.04453196991586932,
+          "elbow_flex_joint": 1.6615821015300503,
+          "forearm_roll_joint": -0.7391655414131711,
+          "wrist_flex_joint": -0.06607165799917752,
+          "wrist_roll_joint": 1.0365723899183306
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2944488897533394,
+          "shoulder_lift_joint": -0.028267750171449602,
+          "upperarm_roll_joint": -0.036121145434346025,
+          "elbow_flex_joint": 1.648275472142767,
+          "forearm_roll_joint": -0.6335700587617451,
+          "wrist_flex_joint": -0.061013020273751224,
+          "wrist_roll_joint": 0.9261092033495059
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.281955625707691,
+          "shoulder_lift_joint": -0.014803518169049647,
+          "upperarm_roll_joint": -0.018436638772569867,
+          "elbow_flex_joint": 1.634804718006307,
+          "forearm_roll_joint": -0.35865058518394355,
+          "wrist_flex_joint": -0.05253982243964715,
+          "wrist_roll_joint": 0.6398796451717209
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.26808660168519405,
+          "shoulder_lift_joint": -0.0010569993666863541,
+          "upperarm_roll_joint": 0.0011528942166167562,
+          "elbow_flex_joint": 1.6210606244138512,
+          "forearm_roll_joint": 0.02343493272590609,
+          "wrist_flex_joint": -0.04922089888414729,
+          "wrist_roll_joint": 0.24468126102070625
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.28166594179024024,
+          "shoulder_lift_joint": 0.012991920683264033,
+          "upperarm_roll_joint": -0.018002317820252415,
+          "elbow_flex_joint": 1.607036253754459,
+          "forearm_roll_joint": -0.35068458233820526,
+          "wrist_flex_joint": -0.05241899461097013,
+          "wrist_roll_joint": 0.6321412016526503
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.26755931255087273,
+          "shoulder_lift_joint": 0.026730080541588673,
+          "upperarm_roll_joint": 0.001895136697481097,
+          "elbow_flex_joint": 1.5928833793853576,
+          "forearm_roll_joint": 0.038803172752716594,
+          "wrist_flex_joint": -0.048853975282992054,
+          "wrist_roll_joint": 0.22875173902277673
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2806946679796358,
+          "shoulder_lift_joint": 0.04074430972723275,
+          "upperarm_roll_joint": -0.016621785857862992,
+          "elbow_flex_joint": 1.578453287512196,
+          "forearm_roll_joint": -0.33065511192239644,
+          "wrist_flex_joint": -0.05117457510822711,
+          "wrist_roll_joint": 0.6116248396420124
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2675125770822907,
+          "shoulder_lift_joint": 0.054499918056295255,
+          "upperarm_roll_joint": 0.001960597779732868,
+          "elbow_flex_joint": 1.5638777867733051,
+          "forearm_roll_joint": 0.04113615511010702,
+          "wrist_flex_joint": -0.0476218023118276,
+          "wrist_roll_joint": 0.22631620589346374
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2797913670446708,
+          "shoulder_lift_joint": 0.06849555091180241,
+          "upperarm_roll_joint": -0.015351561316449647,
+          "elbow_flex_joint": 1.5490294090800345,
+          "forearm_roll_joint": -0.31680217481899775,
+          "wrist_flex_joint": -0.04918037317884877,
+          "wrist_roll_joint": 0.597286343857267
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.26701485024005334,
+          "shoulder_lift_joint": 0.08227920700542994,
+          "upperarm_roll_joint": 0.002663948378649223,
+          "elbow_flex_joint": 1.5340191117047937,
+          "forearm_roll_joint": 0.05830141731056472,
+          "wrist_flex_joint": -0.04557963392514653,
+          "wrist_roll_joint": 0.2085549053241641
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2784062831816414,
+          "shoulder_lift_joint": 0.09626050670527982,
+          "upperarm_roll_joint": -0.013413580472333424,
+          "elbow_flex_joint": 1.5187412547886536,
+          "forearm_roll_joint": -0.293373187268594,
+          "wrist_flex_joint": -0.04618469662484796,
+          "wrist_roll_joint": 0.5727735380459081
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.26682024844523056,
+          "shoulder_lift_joint": 0.11009201301454252,
+          "upperarm_roll_joint": 0.002943164384354397,
+          "elbow_flex_joint": 1.5032797790129844,
+          "forearm_roll_joint": 0.06862197448738175,
+          "wrist_flex_joint": -0.04267624619310898,
+          "wrist_roll_joint": 0.1979371924283953
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.27737071443629446,
+          "shoulder_lift_joint": 0.12408285690403299,
+          "upperarm_roll_joint": -0.01197709038726859,
+          "elbow_flex_joint": 1.4875538384032407,
+          "forearm_roll_joint": -0.2832192368098005,
+          "wrist_flex_joint": -0.04254209694979715,
+          "wrist_roll_joint": 0.5618295790867492
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2668338973774791,
+          "shoulder_lift_joint": 0.13796696984583512,
+          "upperarm_roll_joint": 0.0029316220508641033,
+          "elbow_flex_joint": 1.4716261611181696,
+          "forearm_roll_joint": 0.0747240764041978,
+          "wrist_flex_joint": -0.03890576328239631,
+          "wrist_roll_joint": 0.19176297112587465
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2762154531004609,
+          "shoulder_lift_joint": 0.15198371115196477,
+          "upperarm_roll_joint": -0.010376081253744694,
+          "elbow_flex_joint": 1.455433211668935,
+          "forearm_roll_joint": -0.2730867325057023,
+          "wrist_flex_joint": -0.03803696388111761,
+          "wrist_roll_joint": 0.5506853089930284
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.26692315242203934,
+          "shoulder_lift_joint": 0.16593563077012963,
+          "upperarm_roll_joint": 0.002815788037180817,
+          "elbow_flex_joint": 1.4390191854049525,
+          "forearm_roll_joint": 0.08113631435626446,
+          "wrist_flex_joint": -0.03427169452624012,
+          "wrist_roll_joint": 0.18536917333200426
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.27497844170449254,
+          "shoulder_lift_joint": 0.17999681035425244,
+          "upperarm_roll_joint": -0.008658628200041152,
+          "elbow_flex_joint": 1.422336433495454,
+          "forearm_roll_joint": -0.2638183773414461,
+          "wrist_flex_joint": -0.03267321318122175,
+          "wrist_roll_joint": 0.5402126124037805
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.26698319589174985,
+          "shoulder_lift_joint": 0.1940324565158746,
+          "upperarm_roll_joint": 0.0027442090241467073,
+          "elbow_flex_joint": 1.405413092865224,
+          "forearm_roll_joint": 0.09372410443701015,
+          "wrist_flex_joint": -0.02877622759462154,
+          "wrist_roll_joint": 0.17276853484719734
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.27352733300910376,
+          "shoulder_lift_joint": 0.20815724663597313,
+          "upperarm_roll_joint": -0.006628062610027333,
+          "elbow_flex_joint": 1.388214380338739,
+          "forearm_roll_joint": -0.24831879559494302,
+          "wrist_flex_joint": -0.026388829335473752,
+          "wrist_roll_joint": 0.5231329370643072
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2672202077049797,
+          "shoulder_lift_joint": 0.22229437900352458,
+          "upperarm_roll_joint": 0.0024209522939715945,
+          "elbow_flex_joint": 1.3707536979641413,
+          "forearm_roll_joint": 0.10573141555414427,
+          "wrist_flex_joint": -0.022377287619216157,
+          "wrist_roll_joint": 0.16098132255825548
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.27207069002867346,
+          "shoulder_lift_joint": 0.23650740177638555,
+          "upperarm_roll_joint": -0.004572512244922688,
+          "elbow_flex_joint": 1.3530082491545807,
+          "forearm_roll_joint": -0.23313196041429365,
+          "wrist_flex_joint": -0.019242127068266068,
+          "wrist_roll_joint": 0.5062324286908549
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.26760487112715214,
+          "shoulder_lift_joint": 0.25076314425384805,
+          "upperarm_roll_joint": 0.001882555574738603,
+          "elbow_flex_joint": 1.334978968471454,
+          "forearm_roll_joint": 0.12142033920608461,
+          "wrist_flex_joint": -0.015057051316836448,
+          "wrist_roll_joint": 0.14573101661444612
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.27062234137792573,
+          "shoulder_lift_joint": 0.26509121561423243,
+          "upperarm_roll_joint": -0.0025033206989529067,
+          "elbow_flex_joint": 1.3166504843134732,
+          "forearm_roll_joint": -0.217221933649886,
+          "wrist_flex_joint": -0.011209645560116381,
+          "wrist_roll_joint": 0.4884869218132526
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2682694093660625,
+          "shoulder_lift_joint": 0.27948532092514505,
+          "upperarm_roll_joint": 0.0009279602637449521,
+          "elbow_flex_joint": 1.2980153659620304,
+          "forearm_roll_joint": 0.13225457235187757,
+          "wrist_flex_joint": -0.006763567080493288,
+          "wrist_roll_joint": 0.13576183484398863
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2732445424419444,
+          "shoulder_lift_joint": 0.29397568383008466,
+          "upperarm_roll_joint": -0.006389220437202298,
+          "elbow_flex_joint": 1.2790566179364702,
+          "forearm_roll_joint": -1.2194352115632405,
+          "wrist_flex_joint": -0.0065130307961946375,
+          "wrist_roll_joint": 1.494524261541514
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2671784384699602,
+          "shoulder_lift_joint": 0.3085169963100337,
+          "upperarm_roll_joint": 0.0025540965064020345,
+          "elbow_flex_joint": 1.2597755361080176,
+          "forearm_roll_joint": -0.7713535445965937,
+          "wrist_flex_joint": 0.0034908709654229474,
+          "wrist_roll_joint": 1.0377533951274083
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.25030092249879826,
+          "shoulder_lift_joint": 0.32349200644343656,
+          "upperarm_roll_joint": 0.027726617091126025,
+          "elbow_flex_joint": 1.2400615816617933,
+          "forearm_roll_joint": 1.8354779502206784,
+          "wrist_flex_joint": -0.027236855533606066,
+          "wrist_roll_joint": -1.5940864620423618
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2500775773412613,
+          "shoulder_lift_joint": 0.3382480348463172,
+          "upperarm_roll_joint": 0.028259189053052615,
+          "elbow_flex_joint": 1.2200716057507068,
+          "forearm_roll_joint": 2.004593234863863,
+          "wrist_flex_joint": -0.029379467455036126,
+          "wrist_roll_joint": -1.764059914219347
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2508510690629688,
+          "shoulder_lift_joint": 0.3530770444943989,
+          "upperarm_roll_joint": 0.027306998041985005,
+          "elbow_flex_joint": 1.1997166164238982,
+          "forearm_roll_joint": 2.1799831787504886,
+          "wrist_flex_joint": -0.031243843058866513,
+          "wrist_roll_joint": -1.9388056743468454
+        }
+      },
+      {
+        "stage": "close",
+        "target_joints": {
+          "r_gripper_finger_joint": 0.0,
+          "l_gripper_finger_joint": 0.0
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.24204524899045302,
+          "shoulder_lift_joint": 0.3232066681147111,
+          "upperarm_roll_joint": 0.04002392594920157,
+          "elbow_flex_joint": 1.2408358029046145,
+          "forearm_roll_joint": 1.7406647814639464,
+          "wrist_flex_joint": -0.03850500588418867,
+          "wrist_roll_joint": -1.5114611824467694
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2888053462081197,
+          "shoulder_lift_joint": 0.2930627140269592,
+          "upperarm_roll_joint": -0.02927982404476627,
+          "elbow_flex_joint": 1.2806376159742519,
+          "forearm_roll_joint": 1.678183032461785,
+          "wrist_flex_joint": 0.028193553167483648,
+          "wrist_roll_joint": -1.3809593135509748
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.3209880674574008,
+          "shoulder_lift_joint": 0.26576732554907667,
+          "upperarm_roll_joint": -0.07585877910810093,
+          "elbow_flex_joint": 1.318420366190384,
+          "forearm_roll_joint": 1.7610657991030791,
+          "wrist_flex_joint": 0.07453821651917907,
+          "wrist_roll_joint": -1.4206348322341655
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.3828660607094507,
+          "shoulder_lift_joint": 0.24629333001189777,
+          "upperarm_roll_joint": -0.16491813972120453,
+          "elbow_flex_joint": 1.3530277931189891,
+          "forearm_roll_joint": 1.76529368657673,
+          "wrist_flex_joint": 0.16299789930580555,
+          "wrist_roll_joint": -1.3444184818244582
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.4589924898805639,
+          "shoulder_lift_joint": 0.23945836911673554,
+          "upperarm_roll_joint": -0.27451838669401485,
+          "elbow_flex_joint": 1.3834246091401639,
+          "forearm_roll_joint": 1.7906128607905105,
+          "wrist_flex_joint": 0.27322843953379866,
+          "wrist_roll_joint": -1.2731066753861584
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.45911568811133346,
+          "shoulder_lift_joint": 0.21067971608051997,
+          "upperarm_roll_joint": -0.27302145928719507,
+          "elbow_flex_joint": 1.4182073474641526,
+          "forearm_roll_joint": 1.8073461820117849,
+          "wrist_flex_joint": 0.274674202728124,
+          "wrist_roll_joint": -1.298593241783583
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.4643041334170401,
+          "shoulder_lift_joint": 0.1839593815136877,
+          "upperarm_roll_joint": -0.2792636078994728,
+          "elbow_flex_joint": 1.4514568309856521,
+          "forearm_roll_joint": 1.8204936567597971,
+          "wrist_flex_joint": 0.28345061744486977,
+          "wrist_roll_joint": -1.313709371116772
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.4692961331592294,
+          "shoulder_lift_joint": 0.15735029983464938,
+          "upperarm_roll_joint": -0.2855179320406401,
+          "elbow_flex_joint": 1.483693303492319,
+          "forearm_roll_joint": 1.829679177169386,
+          "wrist_flex_joint": 0.2918914352348912,
+          "wrist_roll_joint": -1.3253155008870634
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.47441158772412845,
+          "shoulder_lift_joint": 0.1309397695477044,
+          "upperarm_roll_joint": -0.2922410178886175,
+          "elbow_flex_joint": 1.5149305456194955,
+          "forearm_roll_joint": 1.8352571138657672,
+          "wrist_flex_joint": 0.3004194227708981,
+          "wrist_roll_joint": -1.3333758164569733
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.5564468368999429,
+          "shoulder_lift_joint": 0.1424874637690306,
+          "upperarm_roll_joint": -0.4115127145698369,
+          "elbow_flex_joint": 1.5363320145113581,
+          "forearm_roll_joint": 1.843328908763042,
+          "wrist_flex_joint": 0.423677891527233,
+          "wrist_roll_joint": -1.2499489666721806
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.5609280153132181,
+          "shoulder_lift_joint": 0.11684811647351882,
+          "upperarm_roll_joint": -0.4178731277845464,
+          "elbow_flex_joint": 1.5656108584594397,
+          "forearm_roll_joint": 1.8415479643880153,
+          "wrist_flex_joint": 0.4315602330022435,
+          "wrist_roll_joint": -1.2547222266722469
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": 0.5677796856392001,
+          "shoulder_lift_joint": 0.09271514411762918,
+          "upperarm_roll_joint": -0.42811891777842587,
+          "elbow_flex_joint": 1.593667026644159,
+          "forearm_roll_joint": 1.838250673442257,
+          "wrist_flex_joint": 0.442960203942706,
+          "wrist_roll_joint": -1.2552655222261302
+        }
+      }
+    ],
+    "initial_joints": {
+      "root_x_axis_joint": 0.0,
+      "root_y_axis_joint": 0.0,
+      "root_z_rotation_joint": 0.0,
+      "torso_lift_joint": 0.386,
+      "head_pan_joint": 0.0,
+      "shoulder_pan_joint": -0.37,
+      "head_tilt_joint": 0.562,
+      "shoulder_lift_joint": -1.032,
+      "upperarm_roll_joint": 0.695,
+      "elbow_flex_joint": 0.955,
+      "forearm_roll_joint": -0.1,
+      "wrist_flex_joint": 2.077,
+      "wrist_roll_joint": 0.0,
+      "r_gripper_finger_joint": 0.015,
+      "l_gripper_finger_joint": 0.015
+    },
+    "root_pose": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        1.7895499999999998
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.41000000000000036
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "initial_cube_pose": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        2.2591
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.5304
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.02
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "urdf": "/sfs/gpfs/tardis/home/xdz3ke/.conda/envs/walking-accessibility-py311/lib/python3.11/site-packages/mani_skill/assets/robots/fetch/fetch.urdf",
+    "status": "rejected",
+    "reason": "Placement IK failed during transport at [2.51911859 0.27087973 0.16299999]: 1.33 mm, 0.0039 rad",
+    "duration_s": 2.2442208230058895
+  },
+  {
+    "action": {
+      "object_id": "cube",
+      "destination_id": "cube@2.270,1.020",
+      "destination_xy_m": [
+        2.27,
+        1.02
+      ]
+    },
+    "scope": "sampled_nominal_articulated_environment_and_payload",
+    "trajectory": [
+      {
+        "stage": "open and lower torso",
+        "target_joints": {
+          "r_gripper_finger_joint": 0.05,
+          "l_gripper_finger_joint": 0.05,
+          "torso_lift_joint": 0.005
+        }
+      },
+      {
+        "stage": "approach",
+        "target_joints": {
+          "shoulder_pan_joint": -0.28331920162862445,
+          "shoulder_lift_joint": -0.042410103323449674,
+          "upperarm_roll_joint": -0.030816634559586834,
+          "elbow_flex_joint": 1.5656416962068262,
+          "forearm_roll_joint": 0.5746031868263736,
+          "wrist_flex_joint": 0.05667057837074054,
+          "wrist_roll_joint": -0.8584966080959742
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.2920269926681701,
+          "shoulder_lift_joint": -0.028805880890001998,
+          "upperarm_roll_joint": -0.01770616681692274,
+          "elbow_flex_joint": 1.5523724405015498,
+          "forearm_roll_joint": 0.3586670854225355,
+          "wrist_flex_joint": 0.05043897066140259,
+          "wrist_roll_joint": -0.6507860189291345
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.2991514242494132,
+          "shoulder_lift_joint": -0.015033776164434534,
+          "upperarm_roll_joint": -0.006979367890785043,
+          "elbow_flex_joint": 1.5388473170351122,
+          "forearm_roll_joint": 0.1475115160470845,
+          "wrist_flex_joint": 0.04749820875423803,
+          "wrist_roll_joint": -0.44660389585958743
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.30526169988778096,
+          "shoulder_lift_joint": -0.0011576821232365596,
+          "upperarm_roll_joint": 0.0022264601306479057,
+          "elbow_flex_joint": 1.5250801573121269,
+          "forearm_roll_joint": -0.04748070918635649,
+          "wrist_flex_joint": 0.046926663175284794,
+          "wrist_roll_joint": -0.2578306040915528
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.299053339953148,
+          "shoulder_lift_joint": 0.012766985202836511,
+          "upperarm_roll_joint": -0.007136183580238411,
+          "elbow_flex_joint": 1.511082205376592,
+          "forearm_roll_joint": 0.15089516148334672,
+          "wrist_flex_joint": 0.04748574753955371,
+          "wrist_roll_joint": -0.4496898659571038
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.30517668234560114,
+          "shoulder_lift_joint": 0.026662306416396223,
+          "upperarm_roll_joint": 0.0021018679523352748,
+          "elbow_flex_joint": 1.4968710882195086,
+          "forearm_roll_joint": -0.04444331362931683,
+          "wrist_flex_joint": 0.04730959520594304,
+          "wrist_roll_joint": -0.2608390645300583
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.2989882336157466,
+          "shoulder_lift_joint": 0.04061388675990821,
+          "upperarm_roll_joint": -0.007249806630247363,
+          "elbow_flex_joint": 1.4824222281892678,
+          "forearm_roll_joint": 0.15058589942793885,
+          "wrist_flex_joint": 0.04830494737708266,
+          "wrist_roll_joint": -0.44910675302679837
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.3051013848158869,
+          "shoulder_lift_joint": 0.05454052474596071,
+          "upperarm_roll_joint": 0.001993328001744227,
+          "elbow_flex_joint": 1.4677524570638139,
+          "forearm_roll_joint": -0.04102872261889646,
+          "wrist_flex_joint": 0.048544096767538555,
+          "wrist_roll_joint": -0.2642296046496067
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.29896193954804856,
+          "shoulder_lift_joint": 0.06853101939313497,
+          "upperarm_roll_joint": -0.007311907210583885,
+          "elbow_flex_joint": 1.4528368074939997,
+          "forearm_roll_joint": 0.1465905056959407,
+          "wrist_flex_joint": 0.049961698595485236,
+          "wrist_roll_joint": -0.4448714208593742
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.3049414248076435,
+          "shoulder_lift_joint": 0.08250188639783905,
+          "upperarm_roll_joint": 0.0017574577990765341,
+          "elbow_flex_joint": 1.4376923437777156,
+          "forearm_roll_joint": -0.034613837923769646,
+          "wrist_flex_joint": 0.05063226522103888,
+          "wrist_roll_joint": -0.27051674152772476
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.29872243380778724,
+          "shoulder_lift_joint": 0.09654717427090809,
+          "upperarm_roll_joint": -0.007706543924720097,
+          "elbow_flex_joint": 1.4222914467933747,
+          "forearm_roll_joint": 0.14664968988066865,
+          "wrist_flex_joint": 0.0525175462784922,
+          "wrist_roll_joint": -0.4444299098457881
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.3048702991960821,
+          "shoulder_lift_joint": 0.1105747638529368,
+          "upperarm_roll_joint": 0.0016570938620588302,
+          "elbow_flex_joint": 1.4066527726324662,
+          "forearm_roll_joint": -0.030750084745993583,
+          "wrist_flex_joint": 0.05359397694989432,
+          "wrist_roll_joint": -0.27434719798847107
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.298543838608302,
+          "shoulder_lift_joint": 0.12468913641034098,
+          "upperarm_roll_joint": -0.008020278461291093,
+          "elbow_flex_joint": 1.3907457964481535,
+          "forearm_roll_joint": 0.14285364837094036,
+          "wrist_flex_joint": 0.05592592640515774,
+          "wrist_roll_joint": -0.44017968879318903
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.30483024328614966,
+          "shoulder_lift_joint": 0.13878984811568973,
+          "upperarm_roll_joint": 0.0016053130333383442,
+          "elbow_flex_joint": 1.3745902239814973,
+          "forearm_roll_joint": -0.02769858371889649,
+          "wrist_flex_joint": 0.05743807440864761,
+          "wrist_roll_joint": -0.2773994011346541
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.2983005697361773,
+          "shoulder_lift_joint": 0.1529908182780334,
+          "upperarm_roll_joint": -0.008447196173228016,
+          "elbow_flex_joint": 1.3581522744684316,
+          "forearm_roll_joint": 0.13914536298437302,
+          "wrist_flex_joint": 0.060228488448753406,
+          "wrist_roll_joint": -0.4359095349304404
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.3047925174079768,
+          "shoulder_lift_joint": 0.16718159019896944,
+          "upperarm_roll_joint": 0.0015585272998451163,
+          "elbow_flex_joint": 1.3414531852461953,
+          "forearm_roll_joint": -0.024733743308687668,
+          "wrist_flex_joint": 0.062180249646993625,
+          "wrist_roll_joint": -0.2803658991113846
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.29811843306161556,
+          "shoulder_lift_joint": 0.18148755270775802,
+          "upperarm_roll_joint": -0.008796664998197359,
+          "elbow_flex_joint": 1.3244545943597172,
+          "forearm_roll_joint": 0.13273489748730607,
+          "wrist_flex_joint": 0.06542133273132922,
+          "wrist_roll_joint": -0.42898491785752846
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.3047715024632826,
+          "shoulder_lift_joint": 0.1957888089763902,
+          "upperarm_roll_joint": 0.0015392354124135728,
+          "elbow_flex_joint": 1.307180712973408,
+          "forearm_roll_joint": -0.02227338763668996,
+          "wrist_flex_joint": 0.0678434759554549,
+          "wrist_roll_joint": -0.28284878179678646
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.2976605417208563,
+          "shoulder_lift_joint": 0.2102239880258904,
+          "upperarm_roll_joint": -0.009597551506095944,
+          "elbow_flex_joint": 1.2895880650926927,
+          "forearm_roll_joint": 0.13159702988180622,
+          "wrist_flex_joint": 0.07159190439401976,
+          "wrist_roll_joint": -0.4269214681143905
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.30462280628685606,
+          "shoulder_lift_joint": 0.2246544950738768,
+          "upperarm_roll_joint": 0.0013207987339430862,
+          "elbow_flex_joint": 1.2717032711852,
+          "forearm_roll_joint": -0.01731162735367775,
+          "wrist_flex_joint": 0.07444959678996241,
+          "wrist_roll_joint": -0.28765335992849844
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.2971453642567219,
+          "shoulder_lift_joint": 0.23924448336682763,
+          "upperarm_roll_joint": -0.01052158721672408,
+          "elbow_flex_joint": 1.2534757962551273,
+          "forearm_roll_joint": 0.13033820309056945,
+          "wrist_flex_joint": 0.07872835061149915,
+          "wrist_roll_joint": -0.42459101017715223
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.30455792713354557,
+          "shoulder_lift_joint": 0.2538285904020783,
+          "upperarm_roll_joint": 0.001233413855863067,
+          "elbow_flex_joint": 1.2349370856567328,
+          "forearm_roll_joint": -0.014569549574308657,
+          "wrist_flex_joint": 0.08203918917057934,
+          "wrist_roll_joint": -0.2903470977226984
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.2966856187459174,
+          "shoulder_lift_joint": 0.268600485993505,
+          "upperarm_roll_joint": -0.011398333881791137,
+          "elbow_flex_joint": 1.216027213784264,
+          "forearm_roll_joint": 0.12703569772983445,
+          "wrist_flex_joint": 0.08684845785250425,
+          "wrist_roll_joint": -0.42022259115332694
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.30437836615725045,
+          "shoulder_lift_joint": 0.28336729985052733,
+          "upperarm_roll_joint": 0.0009605497144776048,
+          "elbow_flex_joint": 1.1967837225545,
+          "forearm_roll_joint": -0.01018779075214541,
+          "wrist_flex_joint": 0.09064988936655399,
+          "wrist_roll_joint": -0.2945009628948903
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.29595624071485077,
+          "shoulder_lift_joint": 0.2983576846860359,
+          "upperarm_roll_joint": -0.012762967008758449,
+          "elbow_flex_joint": 1.1771341428529332,
+          "forearm_roll_joint": 0.12753552039067817,
+          "wrist_flex_joint": 0.09605718981995806,
+          "wrist_roll_joint": -0.41915826727733374
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.3040492868538033,
+          "shoulder_lift_joint": 0.31333610494353226,
+          "upperarm_roll_joint": 0.00043538790788131507,
+          "elbow_flex_joint": 1.1571258693728814,
+          "forearm_roll_joint": -0.004134952596883354,
+          "wrist_flex_joint": 0.10033523126308071,
+          "wrist_roll_joint": -0.30006933203779834
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.2952388392048894,
+          "shoulder_lift_joint": 0.3285827856680884,
+          "upperarm_roll_joint": -0.01418259430495601,
+          "elbow_flex_joint": 1.1366696252375041,
+          "forearm_roll_joint": 0.12678381754118742,
+          "wrist_flex_joint": 0.10636063099127696,
+          "wrist_roll_joint": -0.4167367684428787
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.30369482563708844,
+          "shoulder_lift_joint": 0.3438117491612468,
+          "upperarm_roll_joint": -0.0001503224494749225,
+          "elbow_flex_joint": 1.1158225819553638,
+          "forearm_roll_joint": 0.0012758186410507387,
+          "wrist_flex_joint": 0.1111622534005192,
+          "wrist_roll_joint": -0.3049121001143632
+        }
+      },
+      {
+        "stage": "descend",
+        "target_joints": {
+          "shoulder_pan_joint": -0.31287314281210504,
+          "shoulder_lift_joint": 0.3593556956898105,
+          "upperarm_roll_joint": 0.01539863447056578,
+          "elbow_flex_joint": 1.094479566118676,
+          "forearm_roll_joint": -0.12295342502893855,
+          "wrist_flex_joint": 0.11780324988342389,
+          "wrist_roll_joint": -0.19617903748815663
+        }
+      },
+      {
+        "stage": "close",
+        "target_joints": {
+          "r_gripper_finger_joint": 0.0,
+          "l_gripper_finger_joint": 0.0
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": -0.33582905202436025,
+          "shoulder_lift_joint": 0.32892808887701425,
+          "upperarm_roll_joint": 0.05318098226904359,
+          "elbow_flex_joint": 1.1373109517141744,
+          "forearm_roll_joint": -0.4512699896154844,
+          "wrist_flex_joint": 0.11560964115425004,
+          "wrist_roll_joint": 0.09562434458793312
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": -0.3666077020978625,
+          "shoulder_lift_joint": 0.30113259125851943,
+          "upperarm_roll_joint": 0.1025067740881399,
+          "elbow_flex_joint": 1.1778177734891542,
+          "forearm_roll_joint": -0.827638103948423,
+          "wrist_flex_joint": 0.1331077076958505,
+          "wrist_roll_joint": 0.42610089174187543
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": -0.4409903106625386,
+          "shoulder_lift_joint": 0.28638227331420946,
+          "upperarm_roll_joint": 0.22162555905808606,
+          "elbow_flex_joint": 1.2135283176923144,
+          "forearm_roll_joint": -1.2821164900053996,
+          "wrist_flex_joint": 0.22177870609813144,
+          "wrist_roll_joint": 0.7707228570007416
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": -0.46198041333954115,
+          "shoulder_lift_joint": 0.26281313613556107,
+          "upperarm_roll_joint": 0.25261343624497606,
+          "elbow_flex_joint": 1.2501245624795352,
+          "forearm_roll_joint": -1.3738172268038775,
+          "wrist_flex_joint": 0.24866735332132714,
+          "wrist_roll_joint": 0.8387928254808853
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": -0.49028856580923824,
+          "shoulder_lift_joint": 0.24334420546832583,
+          "upperarm_roll_joint": 0.2953083692763185,
+          "elbow_flex_joint": 1.2844393163307217,
+          "forearm_roll_joint": -1.4610190853720448,
+          "wrist_flex_joint": 0.28814153339814175,
+          "wrist_roll_joint": 0.8928837177525094
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": -0.5272583313969122,
+          "shoulder_lift_joint": 0.22996361000169702,
+          "upperarm_roll_joint": 0.3520260601104795,
+          "elbow_flex_joint": 1.3161174333714032,
+          "forearm_roll_joint": -1.542001200327013,
+          "wrist_flex_joint": 0.342520864193206,
+          "wrist_roll_joint": 0.9294338465821662
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": -0.5672957024418277,
+          "shoulder_lift_joint": 0.22169152802734587,
+          "upperarm_roll_joint": 0.4140747908602575,
+          "elbow_flex_joint": 1.3455380172929972,
+          "forearm_roll_joint": -1.6086066162408725,
+          "wrist_flex_joint": 0.40364958914322363,
+          "wrist_roll_joint": 0.9482768356410902
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": -0.5723336423677537,
+          "shoulder_lift_joint": 0.19545502202614756,
+          "upperarm_roll_joint": 0.4191999778210347,
+          "elbow_flex_joint": 1.3781085689489463,
+          "forearm_roll_joint": -1.6184271786010123,
+          "wrist_flex_joint": 0.41122563659741884,
+          "wrist_roll_joint": 0.9640893637900666
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": -0.605985700723023,
+          "shoulder_lift_joint": 0.18759660242614004,
+          "upperarm_roll_joint": 0.4715976251331351,
+          "elbow_flex_joint": 1.4054447415574958,
+          "forearm_roll_joint": -1.6599418289805385,
+          "wrist_flex_joint": 0.464659924231867,
+          "wrist_roll_joint": 0.9696380794365583
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": -0.6165474693397163,
+          "shoulder_lift_joint": 0.16599892335223534,
+          "upperarm_roll_joint": 0.48654936554952305,
+          "elbow_flex_joint": 1.4349362613979355,
+          "forearm_roll_joint": -1.6694366104890266,
+          "wrist_flex_joint": 0.48183231039804436,
+          "wrist_roll_joint": 0.9782809287146548
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": -0.6261130431898068,
+          "shoulder_lift_joint": 0.14411366205426973,
+          "upperarm_roll_joint": 0.5003235460054373,
+          "elbow_flex_joint": 1.463525873523677,
+          "forearm_roll_joint": -1.6753603707140763,
+          "wrist_flex_joint": 0.49762935114129875,
+          "wrist_roll_joint": 0.9851951306110551
+        }
+      },
+      {
+        "stage": "lift",
+        "target_joints": {
+          "shoulder_pan_joint": -0.6248989020273311,
+          "shoulder_lift_joint": 0.11467828116597602,
+          "upperarm_roll_joint": 0.4968579940528284,
+          "elbow_flex_joint": 1.4928330599438486,
+          "forearm_roll_joint": -1.6677642553994518,
+          "wrist_flex_joint": 0.49583920746141147,
+          "wrist_roll_joint": 0.9940751457499216
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.6097078463265132,
+          "shoulder_lift_joint": 0.11702396118414322,
+          "upperarm_roll_joint": 0.5012350068624024,
+          "elbow_flex_joint": 1.5009049987319454,
+          "forearm_roll_joint": -1.6868723045065819,
+          "wrist_flex_joint": 0.5011744620495467,
+          "wrist_roll_joint": 1.029379890511781
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.5944044966503271,
+          "shoulder_lift_joint": 0.11960264470644122,
+          "upperarm_roll_joint": 0.5059694976959672,
+          "elbow_flex_joint": 1.5082625715209288,
+          "forearm_roll_joint": -1.7046758649995397,
+          "wrist_flex_joint": 0.5069789548866731,
+          "wrist_roll_joint": 1.0632396068852135
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.578975300520857,
+          "shoulder_lift_joint": 0.12238831731704439,
+          "upperarm_roll_joint": 0.5110234056892855,
+          "elbow_flex_joint": 1.5149096629814365,
+          "forearm_roll_joint": -1.7211392812060304,
+          "wrist_flex_joint": 0.5131799925345973,
+          "wrist_roll_joint": 1.0956392881497201
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.563411337976238,
+          "shoulder_lift_joint": 0.12535814332597708,
+          "upperarm_roll_joint": 0.5163664417067308,
+          "elbow_flex_joint": 1.5208528062048015,
+          "forearm_roll_joint": -1.736257608564934,
+          "wrist_flex_joint": 0.5197143953174287,
+          "wrist_roll_joint": 1.1265879231224563
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.5477085028304217,
+          "shoulder_lift_joint": 0.12849279458437046,
+          "upperarm_roll_joint": 0.5219763172103772,
+          "elbow_flex_joint": 1.5260975105246553,
+          "forearm_roll_joint": -1.7500410841250764,
+          "wrist_flex_joint": 0.526528872256868,
+          "wrist_roll_joint": 1.1561022113799992
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.5318666912679809,
+          "shoulder_lift_joint": 0.13177602452592982,
+          "upperarm_roll_joint": 0.527837200346249,
+          "elbow_flex_joint": 1.5306484023015683,
+          "forearm_roll_joint": -1.7625114013770713,
+          "wrist_flex_joint": 0.5335788281228842,
+          "wrist_roll_joint": 1.1842040767003268
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.5158889107362044,
+          "shoulder_lift_joint": 0.13519417095126382,
+          "upperarm_roll_joint": 0.5339381469323933,
+          "elbow_flex_joint": 1.5345093768410112,
+          "forearm_roll_joint": -1.773698671679048,
+          "wrist_flex_joint": 0.5408269966109276,
+          "wrist_roll_joint": 1.2109189135145786
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.4997792011971872,
+          "shoulder_lift_joint": 0.13873469050123727,
+          "upperarm_roll_joint": 0.5402697214504462,
+          "elbow_flex_joint": 1.53768395352897,
+          "forearm_roll_joint": -1.7836381471391902,
+          "wrist_flex_joint": 0.5482400825881661,
+          "wrist_roll_joint": 1.2362752376480743
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.4835369357770215,
+          "shoulder_lift_joint": 0.14238166406092045,
+          "upperarm_roll_joint": 0.546814920745036,
+          "elbow_flex_joint": 1.5401762692050258,
+          "forearm_roll_joint": -1.7923649337311718,
+          "wrist_flex_joint": 0.5557793769684218,
+          "wrist_roll_joint": 1.2603075217441158
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.4671294624233968,
+          "shoulder_lift_joint": 0.14609322658096013,
+          "upperarm_roll_joint": 0.5535056104807171,
+          "elbow_flex_joint": 1.5419959147942497,
+          "forearm_roll_joint": -1.7998938657737877,
+          "wrist_flex_joint": 0.5633553655303589,
+          "wrist_roll_joint": 1.2830755055149021
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.45055114271860114,
+          "shoulder_lift_joint": 0.1498485149587775,
+          "upperarm_roll_joint": 0.5603163759555958,
+          "elbow_flex_joint": 1.5431478340232956,
+          "forearm_roll_joint": -1.8062606261800447,
+          "wrist_flex_joint": 0.5709250844013377,
+          "wrist_roll_joint": 1.3046219667028132
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.43378312994781204,
+          "shoulder_lift_joint": 0.1536154915222676,
+          "upperarm_roll_joint": 0.5672002851080945,
+          "elbow_flex_joint": 1.5436392551695073,
+          "forearm_roll_joint": -1.8114912639502054,
+          "wrist_flex_joint": 0.5784255191377401,
+          "wrist_roll_joint": 1.32499952970908
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.41683325128111537,
+          "shoulder_lift_joint": 0.15738415093558836,
+          "upperarm_roll_joint": 0.5741523970965675,
+          "elbow_flex_joint": 1.5434726096881064,
+          "forearm_roll_joint": -1.8156293414833078,
+          "wrist_flex_joint": 0.585839758423202,
+          "wrist_roll_joint": 1.3442403040198116
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.39971029041022654,
+          "shoulder_lift_joint": 0.16114597164552003,
+          "upperarm_roll_joint": 0.5811689049309333,
+          "elbow_flex_joint": 1.5426499655952581,
+          "forearm_roll_joint": -1.8187174323023,
+          "wrist_flex_joint": 0.5931544841357002,
+          "wrist_roll_joint": 1.3623738702529524
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.38242358233805035,
+          "shoulder_lift_joint": 0.16489367032127752,
+          "upperarm_roll_joint": 0.5882465823626186,
+          "elbow_flex_joint": 1.5411730793320013,
+          "forearm_roll_joint": -1.8207968143519455,
+          "wrist_flex_joint": 0.60035929232445,
+          "wrist_roll_joint": 1.3794275115262977
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.364982771926503,
+          "shoulder_lift_joint": 0.16862108670144418,
+          "upperarm_roll_joint": 0.5953825073043458,
+          "elbow_flex_joint": 1.5390434176408831,
+          "forearm_roll_joint": -1.8219073498987592,
+          "wrist_flex_joint": 0.6074462947552598,
+          "wrist_roll_joint": 1.3954263879959046
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.3473976433271787,
+          "shoulder_lift_joint": 0.17232311544042264,
+          "upperarm_roll_joint": 0.6025739045560714,
+          "elbow_flex_joint": 1.5362621665501988,
+          "forearm_roll_joint": -1.8220874561556173,
+          "wrist_flex_joint": 0.6144098400246053,
+          "wrist_roll_joint": 1.4103937040551762
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.32967799046406826,
+          "shoulder_lift_joint": 0.17599566277828121,
+          "upperarm_roll_joint": 0.6098180595709723,
+          "elbow_flex_joint": 1.5328302297298892,
+          "forearm_roll_joint": -1.8213741269257966,
+          "wrist_flex_joint": 0.6212463044964549,
+          "wrist_roll_joint": 1.424350869004207
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.31183349470836913,
+          "shoulder_lift_joint": 0.17963559957586597,
+          "upperarm_roll_joint": 0.6171122467122226,
+          "elbow_flex_joint": 1.5287482243033719,
+          "forearm_roll_joint": -1.8198029729528347,
+          "wrist_flex_joint": 0.6279538954829658,
+          "wrist_roll_joint": 1.4373176693067042
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.2938736330955972,
+          "shoulder_lift_joint": 0.18324073287735437,
+          "upperarm_roll_joint": 0.6244537089492223,
+          "elbow_flex_joint": 1.5240164680293415,
+          "forearm_roll_joint": -1.8174082896849388,
+          "wrist_flex_joint": 0.6345325053949936,
+          "wrist_roll_joint": 1.4493124243943662
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.2758075966414495,
+          "shoulder_lift_joint": 0.18680977877747165,
+          "upperarm_roll_joint": 0.631839654567138,
+          "elbow_flex_joint": 1.518634962434452,
+          "forearm_roll_joint": -1.8142231342338269,
+          "wrist_flex_joint": 0.6409835817018229,
+          "wrist_roll_joint": 1.4603521378798912
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.2576442173701014,
+          "shoulder_lift_joint": 0.19034233601360714,
+          "upperarm_roll_joint": 0.639267268275387,
+          "elbow_flex_joint": 1.5126033714960272,
+          "forearm_roll_joint": -1.810279406467473,
+          "wrist_flex_joint": 0.6473100102293411,
+          "wrist_roll_joint": 1.4704526404521505
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.23939190663126686,
+          "shoulder_lift_joint": 0.19383886338737552,
+          "upperarm_roll_joint": 0.6467337400273342,
+          "elbow_flex_joint": 1.5059209953220842,
+          "forearm_roll_joint": -1.8056079349152974,
+          "wrist_flex_joint": 0.6535160156688318,
+          "wrist_roll_joint": 1.4796287202868748
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.22105858999083577,
+          "shoulder_lift_joint": 0.19730064749588946,
+          "upperarm_roll_joint": 0.6542362865171302,
+          "elbow_flex_joint": 1.498586741545762,
+          "forearm_roll_joint": -1.8002385530456912,
+          "wrist_flex_joint": 0.6596070538603523,
+          "wrist_roll_joint": 1.487894249562681
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.20265165612679745,
+          "shoulder_lift_joint": 0.20072977821283344,
+          "upperarm_roll_joint": 0.6617721940783736,
+          "elbow_flex_joint": 1.4905990903475652,
+          "forearm_roll_joint": -1.794200180117945,
+          "wrist_flex_joint": 0.6655897259726288,
+          "wrist_roll_joint": 1.49526229250039
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.18417790119550836,
+          "shoulder_lift_joint": 0.20412911439637815,
+          "upperarm_roll_joint": 0.6693388513513061,
+          "elbow_flex_joint": 1.4819560567793648,
+          "forearm_roll_joint": -1.7875208892708034,
+          "wrist_flex_joint": 0.6714716825492739,
+          "wrist_roll_joint": 1.5017452072447788
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.1656434790831827,
+          "shoulder_lift_joint": 0.2075022507789717,
+          "upperarm_roll_joint": 0.6769337889959277,
+          "elbow_flex_joint": 1.4726551475868002,
+          "forearm_roll_joint": -1.7802279715969453,
+          "wrist_flex_joint": 0.677261535799503,
+          "wrist_roll_joint": 1.5073547327296042
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.1470532918108112,
+          "shoulder_lift_joint": 0.21085288219892778,
+          "upperarm_roll_joint": 0.6845537035350872,
+          "elbow_flex_joint": 1.4626934310105424,
+          "forearm_roll_joint": -1.772347325599826,
+          "wrist_flex_joint": 0.6829677546783266,
+          "wrist_roll_joint": 1.5121023927056725
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.1284116333045528,
+          "shoulder_lift_joint": 0.21418547036050176,
+          "upperarm_roll_joint": 0.6921956890170866,
+          "elbow_flex_joint": 1.4520673415884269,
+          "forearm_roll_joint": -1.7639042049962916,
+          "wrist_flex_joint": 0.688599804256144,
+          "wrist_roll_joint": 1.5159990966602586
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.10972220052719253,
+          "shoulder_lift_joint": 0.21750527763427502,
+          "upperarm_roll_joint": 0.6998573879622048,
+          "elbow_flex_joint": 1.4407726062049324,
+          "forearm_roll_joint": -1.754923351315432,
+          "wrist_flex_joint": 0.694168174761135,
+          "wrist_roll_joint": 1.5190551643060546
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.09098781512619945,
+          "shoulder_lift_joint": 0.22081808203766626,
+          "upperarm_roll_joint": 0.7075366049048394,
+          "elbow_flex_joint": 1.428804224250201,
+          "forearm_roll_joint": -1.745428746620622,
+          "wrist_flex_joint": 0.6996838805576424,
+          "wrist_roll_joint": 1.5212804937981546
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.07221038745349166,
+          "shoulder_lift_joint": 0.22413014444546897,
+          "upperarm_roll_joint": 0.715231344556382,
+          "elbow_flex_joint": 1.416156389646719,
+          "forearm_roll_joint": -1.7354436191467133,
+          "wrist_flex_joint": 0.7051583960654889,
+          "wrist_roll_joint": 1.5226845614705238
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.05339088505620283,
+          "shoulder_lift_joint": 0.22744818333313024,
+          "upperarm_roll_joint": 0.7229398575960749,
+          "elbow_flex_joint": 1.4028224014668147,
+          "forearm_roll_joint": -1.7249904458468275,
+          "wrist_flex_joint": 0.7106036053604513,
+          "wrist_roll_joint": 1.523276402704622
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.03452927933757358,
+          "shoulder_lift_joint": 0.23077932898193892,
+          "upperarm_roll_joint": 0.7306606451899846,
+          "elbow_flex_joint": 1.3887945670656077,
+          "forearm_roll_joint": -1.714090914500803,
+          "wrist_flex_joint": 0.7160317189787223,
+          "wrist_roll_joint": 1.5230645851710678
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": -0.015624504711407661,
+          "shoulder_lift_joint": 0.23413109646400082,
+          "upperarm_roll_joint": 0.7383924875365012,
+          "elbow_flex_joint": 1.3740640897775207,
+          "forearm_roll_joint": -1.7027658930448373,
+          "wrist_flex_joint": 0.721455223058057,
+          "wrist_roll_joint": 1.5220571572548025
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.0033283190711090576,
+          "shoulder_lift_joint": 0.2375080666413531,
+          "upperarm_roll_joint": 0.7461287734480002,
+          "elbow_flex_joint": 1.3586215561208872,
+          "forearm_roll_joint": -1.691030672519135,
+          "wrist_flex_joint": 0.7268815580486192,
+          "wrist_roll_joint": 1.5202625357442447
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.022337047321755666,
+          "shoulder_lift_joint": 0.2409127093897964,
+          "upperarm_roll_joint": 0.7538587862264364,
+          "elbow_flex_joint": 1.3424566125855382,
+          "forearm_roll_joint": -1.6788953848757426,
+          "wrist_flex_joint": 0.7323146009672468,
+          "wrist_roll_joint": 1.5176886554001532
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.041405419508664186,
+          "shoulder_lift_joint": 0.24435407704353396,
+          "upperarm_roll_joint": 0.7615827616239719,
+          "elbow_flex_joint": 1.3255561742553805,
+          "forearm_roll_joint": -1.6663775584819804,
+          "wrist_flex_joint": 0.7377685127746678,
+          "wrist_roll_joint": 1.5143404917112337
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.06053849646954906,
+          "shoulder_lift_joint": 0.24784150216801412,
+          "upperarm_roll_joint": 0.7693011454621436,
+          "elbow_flex_joint": 1.3079054223784834,
+          "forearm_roll_joint": -1.6534935778558053,
+          "wrist_flex_joint": 0.7432575066349515,
+          "wrist_roll_joint": 1.51022216864523
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.0792435330639793,
+          "shoulder_lift_joint": 0.252024081262558,
+          "upperarm_roll_joint": 0.7781582350571448,
+          "elbow_flex_joint": 1.289371112329393,
+          "forearm_roll_joint": -1.641297594716453,
+          "wrist_flex_joint": 0.7497912445457384,
+          "wrist_roll_joint": 1.50523425924924
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.09800089010328777,
+          "shoulder_lift_joint": 0.2563274818280911,
+          "upperarm_roll_joint": 0.7871363072897262,
+          "elbow_flex_joint": 1.2700425010684355,
+          "forearm_roll_joint": -1.6289235515283857,
+          "wrist_flex_joint": 0.7564590730346507,
+          "wrist_roll_joint": 1.499514568724419
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.11682410316447174,
+          "shoulder_lift_joint": 0.26075910625627613,
+          "upperarm_roll_joint": 0.7962393999370705,
+          "elbow_flex_joint": 1.2498988035323046,
+          "forearm_roll_joint": -1.6163909495062907,
+          "wrist_flex_joint": 0.7632689212025078,
+          "wrist_roll_joint": 1.4930682846238987
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.13572858689464873,
+          "shoulder_lift_joint": 0.2653261254332749,
+          "upperarm_roll_joint": 0.8054718348017219,
+          "elbow_flex_joint": 1.228916464957525,
+          "forearm_roll_joint": -1.6037169845042119,
+          "wrist_flex_joint": 0.7702281441400559,
+          "wrist_roll_joint": 1.4858984249222178
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.15473163915465932,
+          "shoulder_lift_joint": 0.2700358349114603,
+          "upperarm_roll_joint": 0.8148387340625953,
+          "elbow_flex_joint": 1.2070686427560153,
+          "forearm_roll_joint": -1.5909167590971522,
+          "wrist_flex_joint": 0.777343952205817,
+          "wrist_roll_joint": 1.4780053770882828
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.17385238489860405,
+          "shoulder_lift_joint": 0.2748960545115762,
+          "upperarm_roll_joint": 0.8243467437160761,
+          "elbow_flex_joint": 1.1843246307609323,
+          "forearm_roll_joint": -1.5780037194715646,
+          "wrist_flex_joint": 0.7846239977648063,
+          "wrist_roll_joint": 1.4693865031740143
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.1931123366771581,
+          "shoulder_lift_joint": 0.27991477051680647,
+          "upperarm_roll_joint": 0.8340033313528473,
+          "elbow_flex_joint": 1.1606493156140982,
+          "forearm_roll_joint": -1.56498866871899,
+          "wrist_flex_joint": 0.7920758110520867,
+          "wrist_roll_joint": 1.4600357307423768
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.21253544862733165,
+          "shoulder_lift_joint": 0.2851005728639875,
+          "upperarm_roll_joint": 0.8438175461338918,
+          "elbow_flex_joint": 1.136002363203447,
+          "forearm_roll_joint": -1.5518801427112947,
+          "wrist_flex_joint": 0.7997074277383475,
+          "wrist_roll_joint": 1.449943020745192
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.23214848545428715,
+          "shoulder_lift_joint": 0.2904628030622094,
+          "upperarm_roll_joint": 0.8538002358606412,
+          "elbow_flex_joint": 1.1103372916729224,
+          "forearm_roll_joint": -1.5386842002835717,
+          "wrist_flex_joint": 0.8075275620092597,
+          "wrist_roll_joint": 1.4390937669193151
+        }
+      },
+      {
+        "stage": "transport",
+        "target_joints": {
+          "shoulder_pan_joint": 0.25198120349241354,
+          "shoulder_lift_joint": 0.29601216994721435,
+          "upperarm_roll_joint": 0.8639651993884399,
+          "elbow_flex_joint": 1.0836002506219269,
+          "forearm_roll_joint": -1.5254050876171974,
+          "wrist_flex_joint": 0.8155464396106229,
+          "wrist_roll_joint": 1.427468098939506
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.25942570574707113,
+          "shoulder_lift_joint": 0.318314271252515,
+          "upperarm_roll_joint": 0.8613194013443262,
+          "elbow_flex_joint": 1.0532416076312934,
+          "forearm_roll_joint": -1.5234624440917333,
+          "wrist_flex_joint": 0.8058167745325148,
+          "wrist_roll_joint": 1.4123941787899916
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.26724549771566825,
+          "shoulder_lift_joint": 0.3410211925576989,
+          "upperarm_roll_joint": 0.8595020709952758,
+          "elbow_flex_joint": 1.0214227326570129,
+          "forearm_roll_joint": -1.520407000123761,
+          "wrist_flex_joint": 0.7963407508807121,
+          "wrist_roll_joint": 1.3958528360657247
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2753012417201857,
+          "shoulder_lift_joint": 0.3644538965633692,
+          "upperarm_roll_joint": 0.859239064223993,
+          "elbow_flex_joint": 0.9879835167382657,
+          "forearm_roll_joint": -1.516866272669693,
+          "wrist_flex_joint": 0.7875577758532917,
+          "wrist_roll_joint": 1.3777440233333627
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.28383610233673595,
+          "shoulder_lift_joint": 0.38839077041317865,
+          "upperarm_roll_joint": 0.8600815882152156,
+          "elbow_flex_joint": 0.9528354194716429,
+          "forearm_roll_joint": -1.512193213134641,
+          "wrist_flex_joint": 0.7791196246560883,
+          "wrist_roll_joint": 1.3578939034023412
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2929405362429674,
+          "shoulder_lift_joint": 0.41286872876693687,
+          "upperarm_roll_joint": 0.8621339882221494,
+          "elbow_flex_joint": 0.9158186920411193,
+          "forearm_roll_joint": -1.5062916585378683,
+          "wrist_flex_joint": 0.7710467186280774,
+          "wrist_roll_joint": 1.3361264764696394
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.30273366845299965,
+          "shoulder_lift_joint": 0.4379218573569258,
+          "upperarm_roll_joint": 0.8654974592347289,
+          "elbow_flex_joint": 0.8767381531110597,
+          "forearm_roll_joint": -1.4990173721094593,
+          "wrist_flex_joint": 0.7633506170717345,
+          "wrist_roll_joint": 1.3122301030519539
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.31337611339774163,
+          "shoulder_lift_joint": 0.46357545727925725,
+          "upperarm_roll_joint": 0.8702490902822593,
+          "elbow_flex_joint": 0.8353520452552046,
+          "forearm_roll_joint": -1.4901383775516985,
+          "wrist_flex_joint": 0.7560247697460427,
+          "wrist_roll_joint": 1.2859437450552138
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.32488064670088335,
+          "shoulder_lift_joint": 0.49014086763976616,
+          "upperarm_roll_joint": 0.8772591697012536,
+          "elbow_flex_joint": 0.7913023037141688,
+          "forearm_roll_joint": -1.480229012078914,
+          "wrist_flex_joint": 0.7494621783359837,
+          "wrist_roll_joint": 1.2569929515958462
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.33762281954677925,
+          "shoulder_lift_joint": 0.5175018526595369,
+          "upperarm_roll_joint": 0.8862848867649015,
+          "elbow_flex_joint": 0.7442112297916421,
+          "forearm_roll_joint": -1.4685077178443016,
+          "wrist_flex_joint": 0.743434535397006,
+          "wrist_roll_joint": 1.2249431985161543
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.3520182279412637,
+          "shoulder_lift_joint": 0.5456267104718928,
+          "upperarm_roll_joint": 0.8972264709990997,
+          "elbow_flex_joint": 0.6935464917247908,
+          "forearm_roll_joint": -1.4541679805856786,
+          "wrist_flex_joint": 0.7378275300187962,
+          "wrist_roll_joint": 1.1892254979086396
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.36873793035875796,
+          "shoulder_lift_joint": 0.5743226030247729,
+          "upperarm_roll_joint": 0.9092604548447684,
+          "elbow_flex_joint": 0.6385846409998586,
+          "forearm_roll_joint": -1.4353071220122338,
+          "wrist_flex_joint": 0.7322988684519744,
+          "wrist_roll_joint": 1.1489937836654553
+        }
+      },
+      {
+        "stage": "lower",
+        "target_joints": {
+          "shoulder_pan_joint": 0.3875615651923849,
+          "shoulder_lift_joint": 0.6051255564975914,
+          "upperarm_roll_joint": 0.927615269518388,
+          "elbow_flex_joint": 0.5779350470443926,
+          "forearm_roll_joint": -1.416480090131239,
+          "wrist_flex_joint": 0.7288539307757786,
+          "wrist_roll_joint": 1.1035370477744193
+        }
+      },
+      {
+        "stage": "release",
+        "target_joints": {
+          "r_gripper_finger_joint": 0.05,
+          "l_gripper_finger_joint": 0.05
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.36827704606091094,
+          "shoulder_lift_joint": 0.5735982970469123,
+          "upperarm_roll_joint": 0.9089893312611165,
+          "elbow_flex_joint": 0.6400229635079172,
+          "forearm_roll_joint": -1.4358806121038854,
+          "wrist_flex_joint": 0.7324636406186643,
+          "wrist_roll_joint": 1.1500584991977962
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.35161536849135555,
+          "shoulder_lift_joint": 0.543613510281583,
+          "upperarm_roll_joint": 0.8948385094186855,
+          "elbow_flex_joint": 0.696316121130743,
+          "forearm_roll_joint": -1.45293222436125,
+          "wrist_flex_joint": 0.7373348749478237,
+          "wrist_roll_joint": 1.190994210139566
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.33710467324117876,
+          "shoulder_lift_joint": 0.5146269417099433,
+          "upperarm_roll_joint": 0.8832950370815412,
+          "elbow_flex_joint": 0.7480644870240494,
+          "forearm_roll_joint": -1.4669523209371107,
+          "wrist_flex_joint": 0.7428345310812294,
+          "wrist_roll_joint": 1.2273476318448988
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.3239892540268742,
+          "shoulder_lift_joint": 0.4868941020715039,
+          "upperarm_roll_joint": 0.8750786037495148,
+          "elbow_flex_joint": 0.7960225770468856,
+          "forearm_roll_joint": -1.4797632985153197,
+          "wrist_flex_joint": 0.7494189094192267,
+          "wrist_roll_joint": 1.2599857232592617
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.31228699264410575,
+          "shoulder_lift_joint": 0.4597816934573929,
+          "upperarm_roll_joint": 0.8683037794838933,
+          "elbow_flex_joint": 0.8408664666789458,
+          "forearm_roll_joint": -1.4899610182132244,
+          "wrist_flex_joint": 0.7562701654879522,
+          "wrist_roll_joint": 1.2893627695612395
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.3008780049976855,
+          "shoulder_lift_joint": 0.4344701243968592,
+          "upperarm_roll_joint": 0.8660027323816003,
+          "elbow_flex_joint": 0.8828066533912824,
+          "forearm_roll_joint": -1.501448977112365,
+          "wrist_flex_joint": 0.7651418340743348,
+          "wrist_roll_joint": 1.3161047391059617
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2909482585110836,
+          "shoulder_lift_joint": 0.40889372443322186,
+          "upperarm_roll_joint": 0.8627817301802081,
+          "elbow_flex_joint": 0.9225198818056102,
+          "forearm_roll_joint": -1.5086510293010822,
+          "wrist_flex_joint": 0.7731289669723685,
+          "wrist_roll_joint": 1.3402309454602057
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2817005018389305,
+          "shoulder_lift_joint": 0.38394311161551625,
+          "upperarm_roll_joint": 0.8609862572736895,
+          "elbow_flex_joint": 0.9600971593147887,
+          "forearm_roll_joint": -1.5145104782917749,
+          "wrist_flex_joint": 0.7815490951631074,
+          "wrist_roll_joint": 1.36216426485005
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.2730255237882725,
+          "shoulder_lift_joint": 0.35956254274751875,
+          "upperarm_roll_joint": 0.860457683225915,
+          "elbow_flex_joint": 0.9957442481850715,
+          "forearm_roll_joint": -1.5191177079939058,
+          "wrist_flex_joint": 0.7903614239051756,
+          "wrist_roll_joint": 1.3821221331304072
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.26483764102605484,
+          "shoulder_lift_joint": 0.33570262839726717,
+          "upperarm_roll_joint": 0.861062246128241,
+          "elbow_flex_joint": 1.0296281206096922,
+          "forearm_roll_joint": -1.5225450199091757,
+          "wrist_flex_joint": 0.7995289619222657,
+          "wrist_roll_joint": 1.4002866752477903
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.25706842743629305,
+          "shoulder_lift_joint": 0.3123198864502136,
+          "upperarm_roll_joint": 0.8626875042210143,
+          "elbow_flex_joint": 1.0618859908839984,
+          "forearm_roll_joint": -1.5248537246093723,
+          "wrist_flex_joint": 0.8090189516238393,
+          "wrist_roll_joint": 1.4168129890503134
+        }
+      },
+      {
+        "stage": "arm retreat",
+        "target_joints": {
+          "shoulder_pan_joint": 0.24966195945258496,
+          "shoulder_lift_joint": 0.2893767943816194,
+          "upperarm_roll_joint": 0.865240120141458,
+          "elbow_flex_joint": 1.0926316762282642,
+          "forearm_roll_joint": -1.5260994245714685,
+          "wrist_flex_joint": 0.8188037590200733,
+          "wrist_roll_joint": 1.4318350295345146
+        }
+      },
+      {
+        "stage": "base retreat",
+        "translation_xy_m": [
+          -0.96,
+          0.0
+        ]
+      }
+    ],
+    "initial_joints": {
+      "root_x_axis_joint": 0.0,
+      "root_y_axis_joint": 0.0,
+      "root_z_rotation_joint": 0.0,
+      "torso_lift_joint": 0.386,
+      "head_pan_joint": 0.0,
+      "shoulder_pan_joint": -0.37,
+      "head_tilt_joint": 0.562,
+      "shoulder_lift_joint": -1.032,
+      "upperarm_roll_joint": 0.695,
+      "elbow_flex_joint": 0.955,
+      "forearm_roll_joint": -0.1,
+      "wrist_flex_joint": 2.077,
+      "wrist_roll_joint": 0.0,
+      "r_gripper_finger_joint": 0.015,
+      "l_gripper_finger_joint": 0.015
+    },
+    "root_pose": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        1.7645499999999998
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.6752000000000002
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "initial_cube_pose": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        2.2591
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.5304
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.02
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "urdf": "/sfs/gpfs/tardis/home/xdz3ke/.conda/envs/walking-accessibility-py311/lib/python3.11/site-packages/mani_skill/assets/robots/fetch/fetch.urdf",
+    "samples": 905,
+    "status": "passed",
+    "reason": "Nominal sampled trajectory passed",
+    "duration_s": 2.4727861840074183
+  }
+]

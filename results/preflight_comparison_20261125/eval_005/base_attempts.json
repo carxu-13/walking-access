@@ -1,0 +1,136 @@
+[
+  {
+    "action": {
+      "object_id": "cube",
+      "destination_id": "cube@2.270,0.270",
+      "destination_xy_m": [
+        2.27,
+        0.27
+      ]
+    },
+    "feasible": false,
+    "execution_status": "failed",
+    "reason": "Base drift exceeded retreat tolerance",
+    "result_file": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/outputs/preflight_comparison/20261125_232315/base_preflight/20261125_232316_245195/eval_005/attempts/001/execution/floor-relocation/20261125_232513_504227/relocation_result.json",
+    "log_file": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/outputs/preflight_comparison/20261125_232315/base_preflight/20261125_232316_245195/eval_005/attempts/001/execution.log",
+    "returncode": 1,
+    "placement_success": true,
+    "retreat_success": false,
+    "requested_after": "",
+    "protected_after": "",
+    "wall_time_s": 10.384149349003565,
+    "checker_result": {
+      "status": "infeasible",
+      "reason": "Base drift exceeded retreat tolerance",
+      "check_time_s": 10.477983793010935,
+      "predicted_robot": null
+    },
+    "check_scope": "single_move_simulation_from_initialized_nearby_base",
+    "grasp_id": "top_down_v1",
+    "approach_id": "nearby_stance_v1"
+  },
+  {
+    "action": {
+      "object_id": "cube",
+      "destination_id": "cube@2.020,0.270",
+      "destination_xy_m": [
+        2.02,
+        0.27
+      ]
+    },
+    "feasible": false,
+    "execution_status": "failed",
+    "reason": "IK failed: no accurate pose solution found; no motion sent.",
+    "result_file": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/outputs/preflight_comparison/20261125_232315/base_preflight/20261125_232316_245195/eval_005/attempts/002/execution/floor-relocation/20261125_232523_967909/relocation_result.json",
+    "log_file": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/outputs/preflight_comparison/20261125_232315/base_preflight/20261125_232316_245195/eval_005/attempts/002/execution.log",
+    "returncode": 1,
+    "placement_success": false,
+    "retreat_success": false,
+    "requested_after": "",
+    "protected_after": "",
+    "wall_time_s": 7.023465714999475,
+    "checker_result": {
+      "status": "infeasible",
+      "reason": "IK failed: no accurate pose solution found; no motion sent.",
+      "check_time_s": 7.098988416997599,
+      "predicted_robot": null
+    },
+    "check_scope": "single_move_simulation_from_initialized_nearby_base",
+    "grasp_id": "top_down_v1",
+    "approach_id": "nearby_stance_v1"
+  },
+  {
+    "action": {
+      "object_id": "cube",
+      "destination_id": "cube@2.520,0.270",
+      "destination_xy_m": [
+        2.52,
+        0.27
+      ]
+    },
+    "feasible": false,
+    "execution_status": "failed",
+    "reason": "Placement IK failed during transport at [2.5190868  0.27022284 0.1621289 ]: 1.46 mm, 0.0043 rad",
+    "result_file": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/outputs/preflight_comparison/20261125_232315/base_preflight/20261125_232316_245195/eval_005/attempts/003/execution/floor-relocation/20261125_232531_087477/relocation_result.json",
+    "log_file": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/outputs/preflight_comparison/20261125_232315/base_preflight/20261125_232316_245195/eval_005/attempts/003/execution.log",
+    "returncode": 1,
+    "placement_success": false,
+    "retreat_success": false,
+    "requested_after": "",
+    "protected_after": "",
+    "wall_time_s": 7.715477403005934,
+    "checker_result": {
+      "status": "infeasible",
+      "reason": "Placement IK failed during transport at [2.5190868  0.27022284 0.1621289 ]: 1.46 mm, 0.0043 rad",
+      "check_time_s": 7.8117210140044335,
+      "predicted_robot": null
+    },
+    "check_scope": "single_move_simulation_from_initialized_nearby_base",
+    "grasp_id": "top_down_v1",
+    "approach_id": "nearby_stance_v1"
+  },
+  {
+    "action": {
+      "object_id": "cube",
+      "destination_id": "cube@2.270,1.020",
+      "destination_xy_m": [
+        2.27,
+        1.02
+      ]
+    },
+    "feasible": true,
+    "execution_status": "completed",
+    "reason": "Verified placement, retreat, and measured routes",
+    "result_file": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/outputs/preflight_comparison/20261125_232315/base_preflight/20261125_232316_245195/eval_005/attempts/004/execution/floor-relocation/20261125_232538_916965/relocation_result.json",
+    "log_file": "/sfs/gpfs/tardis/home/xdz3ke/walking-access/outputs/preflight_comparison/20261125_232315/base_preflight/20261125_232316_245195/eval_005/attempts/004/execution.log",
+    "returncode": 0,
+    "placement_success": true,
+    "retreat_success": true,
+    "requested_after": true,
+    "protected_after": true,
+    "wall_time_s": 11.21798263200617,
+    "checker_result": {
+      "status": "feasible",
+      "reason": "Rollout passed placement, retreat, and measured routes; nearby-base scope",
+      "check_time_s": 11.320899530997849,
+      "predicted_robot": {
+        "id": "fetch",
+        "root_xyz_m": [
+          0.8089040517807007,
+          0.6759217381477356,
+          0.0
+        ],
+        "yaw_rad": 0,
+        "footprint_size_m": [
+          0.7503261974155665,
+          0.7503261974155665
+        ],
+        "footprint_model": "assumed parked-base box; pilot geometry only",
+        "measured_yaw_rad": -0.00043502452430988826
+      }
+    },
+    "check_scope": "single_move_simulation_from_initialized_nearby_base",
+    "grasp_id": "top_down_v1",
+    "approach_id": "nearby_stance_v1"
+  }
+]

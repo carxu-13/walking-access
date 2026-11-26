@@ -58,7 +58,7 @@ def checker_result(attempt, duration):
              'Retreat contact between', 'Base retreat stalled', 'Cube displaced',
              'Straight retreat sweep intersects', 'No route-clearing position found',
              'Base moved more than', 'Torso did not reach',
-             'Execution did not satisfy all success checks')
+             'Execution did not satisfy all success checks','Commanded path rejected before transport:',)
     if any(message in result['reason'] for message in known):
         result['status'] = 'infeasible'
     return normalize_feasibility(result)
