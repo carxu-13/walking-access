@@ -1,0 +1,35 @@
+{
+  "status": "success",
+  "actions": [
+    {
+      "object_id": "cube",
+      "destination_id": "cube@2.770,0.270",
+      "destination_xy_m": [
+        2.769999,
+        0.269999
+      ]
+    },
+    {
+      "object_id": "cube2",
+      "destination_id": "cube2@2.670,0.270",
+      "destination_xy_m": [
+        2.669999,
+        0.269999
+      ]
+    }
+  ],
+  "cost": [
+    2,
+    0.729609273
+  ],
+  "assumption": "synthetic_accessibility_only_execution_assumed",
+  "diagnostics": {
+    "route_checks": 9,
+    "candidate_actions_checked": 4,
+    "planning_time_s": 0.013763,
+    "feasibility_checks": 0,
+    "feasibility_infeasible": 0,
+    "feasibility_unknown": 0,
+    "feasibility_results": []
+  }
+}

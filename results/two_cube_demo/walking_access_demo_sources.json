@@ -1,0 +1,17 @@
+{
+  "source_video": "/Users/angelicabain/walking-access/results/two_cube_demo/walking_access_demo.mp4",
+  "motion_intervals": [
+    [
+      14.0,
+      26.0
+    ],
+    [
+      32.0,
+      47.0
+    ]
+  ],
+  "scene": "/Users/angelicabain/walking-access/scenes/two_cube_stance_seed6502/heldout_04.json",
+  "walker_video": null,
+  "walker": "restyled animated person on planned A* path",
+  "working_directory": "/Users/angelicabain/walking-access/outputs/demo_footage/20261129_180516_122966"
+}
