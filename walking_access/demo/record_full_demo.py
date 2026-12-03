@@ -1,7 +1,7 @@
 """Generate the final 60-second research demo from saved Fetch footage.
 
-python record_full_demo.py                 # offline final MP4, no ManiSkill
-python record_full_demo.py --preview-only  # offline graphics/contact sheet
+python -m walking_access.demo.record_full_demo
+python -m walking_access.demo.record_full_demo --preview-only
 
 Default final cut uses the actual scene, generated or supplied plan, and a
 restyled animated walker on the final planned A* path. --walker-video preserves
@@ -25,13 +25,13 @@ matplotlib.use("Agg")
 import numpy as np
 from PIL import Image
 
-from demo_visuals import (create_storyboard, motion_card, create_walker_frames,
+from walking_access.demo.demo_visuals import (create_storyboard, motion_card, create_walker_frames,
                           compact_storyboard, compact_walker_frames)
-from language_interface import ClarificationNeeded, interpret_goal
-from planner import plan as geometric_plan
-from scene_adapter import load_scene
+from walking_access.planning.language_interface import ClarificationNeeded, interpret_goal
+from walking_access.planning.planner import plan as geometric_plan
+from walking_access.planning.scene_adapter import load_scene
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SCENE = ROOT / "scenes/two_cube_stance_seed6502/heldout_04.json"
 FPS = 24
 SIZE = (1280, 720)
@@ -77,7 +77,7 @@ def record_moves(scene_path, plan_path, out):
     Returns indexed JPEG frames and observed scene states from that rollout.
     """
     # Lazy import keeps --preview-only usable on a laptop without ManiSkill.
-    import persistent_fetch as driver
+    from walking_access.simulation import persistent_fetch as driver
     original_trial = driver.floor_grasp_trial
     original_render = driver.render_scene
     moves = []
@@ -356,7 +356,7 @@ def parse_intervals(value):
 
 def build_final_demo(args):
     """Rebuild the final 60 s cut offline; external walker ending is opt-in."""
-    from final_demo_visuals import FinalVisuals, TIMELINE, robot_frame, contact_sheet
+    from walking_access.demo.final_demo_visuals import FinalVisuals, TIMELINE, robot_frame, contact_sheet
     out = args.output_root.resolve() / datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     plan_path = args.plan or (args.recorded_run/'plan_used.json' if args.recorded_run else None)
     scene, goal, selected = load_inputs(args.scene.resolve(), plan_path,

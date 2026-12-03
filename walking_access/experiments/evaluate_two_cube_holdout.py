@@ -9,7 +9,7 @@ import subprocess
 import sys
 from datetime import datetime
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 SEED = 6501
 N = 10
 
@@ -29,7 +29,8 @@ def centers(scene):
 
 
 def sources():
-    return {p.name: digest(p) for p in sorted(ROOT.glob("*.py"))}
+    return {path.relative_to(ROOT).as_posix(): digest(path)
+            for path in sorted((ROOT / "walking_access").rglob("*.py"))}
 
 
 def freeze(args):
@@ -73,10 +74,12 @@ def freeze(args):
 
 
 def evaluate(args):
-    from planner import plan
+    from walking_access.planning.planner import plan
     manifest = json.loads((args.scenes / "manifest.json").read_text())
-    if sources() != manifest["source_sha256"]:
-        raise SystemExit("Top-level Python sources changed since freeze. Restore the frozen versions.")
+    current_sources = sources()
+    if current_sources != manifest["source_sha256"] and not args.allow_source_changes:
+        raise SystemExit("Python sources changed since freeze. Restore the frozen versions "
+                         "or pass --allow-source-changes to evaluate the saved scenes with current code.")
     scenes = manifest["scenes"]
     if len(scenes) != N:
         raise ValueError("Expected ten frozen scenes")
@@ -86,6 +89,8 @@ def evaluate(args):
     out = args.output / datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     out.mkdir(parents=True)
     write(out / "manifest.json", manifest)
+    if current_sources != manifest["source_sha256"]:
+        write(out / "run_source_sha256.json", current_sources)
     print(f"Results: {out.resolve()}", flush=True)
     rows = []
     for name in scenes:
@@ -106,9 +111,9 @@ def evaluate(args):
                 and {a["object_id"] for a in actions} == {"cube", "cube2"})
             if row["qualifies"]:
                 with (folder / "execution.log").open("w") as log:
-                    proc = subprocess.run([sys.executable, str(ROOT / "persistent_fetch.py"),
-                        "--scene", str(source.resolve()), "--plan", str(folder / "plan_2.json"),
-                        "--output-root", str(folder / "execution")], cwd=ROOT, stdout=log,
+                    proc = subprocess.run([sys.executable, "-m", "walking_access.simulation.persistent_fetch",
+                        "--scene", str(source.resolve()), "--plan", str((folder / "plan_2.json").resolve()),
+                        "--output-root", str((folder / "execution").resolve())], cwd=ROOT, stdout=log,
                         stderr=subprocess.STDOUT, timeout=args.timeout)
                 row.update(execution="failed", verified=False)
                 files = list((folder / "execution").glob("*/sequence_result.json"))
@@ -149,5 +154,7 @@ if __name__ == "__main__":
     p.add_argument("--scenes", type=Path, default=ROOT/"scenes/two_cube_heldout_v1")
     p.add_argument("--output", type=Path, default=ROOT/"outputs/two_cube_heldout")
     p.add_argument("--timeout", type=int, default=900)
+    p.add_argument("--allow-source-changes", action="store_true",
+                   help="Run the frozen scenes with current code and record the actual source hashes.")
     args = p.parse_args()
     (freeze if args.mode == "freeze" else evaluate)(args)

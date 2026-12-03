@@ -98,8 +98,8 @@ def finger_vertices(urdf, links):
 
 
 def read_destination(plan_path, scene):
-    from accessibility import overlapping, object_rect, rect, room_rect
-    from scene_adapter import validate_scene
+    from walking_access.planning.accessibility import overlapping, object_rect, rect, room_rect
+    from walking_access.planning.scene_adapter import validate_scene
     validate_scene(scene)
     plan = json.loads(plan_path.read_text())
     actions = plan.get("actions", [])
@@ -120,7 +120,7 @@ def read_destination(plan_path, scene):
 
 
 def route_summary(scene):
-    from accessibility import check_routes
+    from walking_access.planning.accessibility import check_routes
     return {name: {"accessible": entry["accessible"], "reason": entry["reason"]}
             for name, entry in check_routes(scene)["routes"].items()}
 
@@ -148,7 +148,7 @@ def continuous_waypoint(model, target, seed, torso):
 
 def placement_path(model, start, end, seed, torso, label, diagnostics):
     import numpy as np
-    from fetch_executor import translation_waypoints
+    from walking_access.simulation.fetch_executor import translation_waypoints
 
     path = []
     def advance(previous, target, depth):
@@ -212,7 +212,7 @@ def choose_retreat(scene, base_pose, link_boxes):
 def configure_working_stance(scene, destination_xy, check_retreat=False):
     """Fit the nearby reset stance inside the room and check base geometry."""
     import numpy as np
-    from accessibility import overlapping, object_rect, robot_rect
+    from walking_access.planning.accessibility import overlapping, object_rect, robot_rect
     x, y = scene["movable"][0]["center_m"][:2]
     proposed = np.array([(x+destination_xy[0])/2-.50, (y+destination_xy[1])/2])
     half = np.array(scene["robot"]["footprint_size_m"])/2
@@ -314,7 +314,7 @@ def hold_manipulation_base(agent):
 def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None, base_retreat=False, active_id="cube", intermediate=False, command_guard=None):
     import numpy as np
     from scipy.spatial.transform import Rotation
-    from fetch_executor import ARM_NAMES, ArmModel, array, transform
+    from walking_access.simulation.fetch_executor import ARM_NAMES, ArmModel, array, transform
 
     task = env.unwrapped
     agent, cube = task.agent, task.objects[active_id]
@@ -518,7 +518,7 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
         report["success"] = not placing
         print(f"PASS: held cube {report['cube_rise_m']*100:.1f} cm above start")
         if placing:
-            from fetch_executor import placement_check
+            from walking_access.simulation.fetch_executor import placement_check
             stage("preflight placement IK")
             tcp = transform(agent.tcp.pose)
             offset = tcp[:3,:3].T @ (cube_xyz() - tcp[:3,3])
@@ -540,7 +540,7 @@ def floor_grasp_trial(env, output, layout=None, destination_xy=None, record=None
                 paths.append(path)
                 seed = path[-1][1]
             from copy import deepcopy as copy_scene
-            from articulated_fetch import Screen, Rejected
+            from walking_access.simulation.articulated_fetch import Screen, Rejected
 
             stage("check commanded transport and lowering path")
 

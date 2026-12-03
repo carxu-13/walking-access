@@ -1,13 +1,52 @@
-To run simulation attempts that allow retries: 
-` python evaluate_pilot.py --execute --retry-candidates --max-attempts 5 `
-To run simulation attempts that don't allow retries:
-` python evaluate_pilot.py --execute `
+# Walking Access
+
+## Repository layout
+
+- `walking_access/experiments/` contains the experiment runners and scene generator.
+- `walking_access/planning/` contains the accessibility, scene, and relocation planning code.
+- `walking_access/simulation/` contains the Fetch executors, preflight checks, and robot assets.
+- `walking_access/demo/` contains the final demo generator and renderer.
+- `walking_access/reporting/` contains the evaluation plotting and comparison tools.
+- `scenes/`, `results/`, and `tests/` contain experiment inputs, saved results, and automated tests.
+
+## Final experiments
+
+Run these commands from the repository root in the ManiSkill environment.
+
+```bash
+# Single-cube baseline and candidate retries on the same 20 scenes
+python -m walking_access.experiments.evaluate_pilot --scene-dir scenes/evaluation_v1 --execute --max-moves 1 \
+  --output-root outputs/evaluation_baseline
+python -m walking_access.experiments.evaluate_pilot --scene-dir scenes/evaluation_v1 --execute --max-moves 1 \
+  --retry-candidates --max-attempts 5 --output-root outputs/evaluation_retry
+
+# Paired preflight comparison with independent final executions
+python -m walking_access.experiments.evaluate_pilot --scene-dir scenes/evaluation_v1 --execute --max-moves 1 \
+  --retry-candidates --preflight --independent-final-execution --output-root outputs/base_preflight
+python -m walking_access.experiments.evaluate_pilot --scene-dir scenes/evaluation_v1 --execute --max-moves 1 \
+  --retry-candidates --articulated-preflight --independent-final-execution \
+  --output-root outputs/articulated_preflight
+
+# Two-cube held-out evaluation with the current code
+python -m walking_access.experiments.evaluate_two_cube_holdout run --allow-source-changes
+```
+
+The held-out runner verifies every scene against the saved manifest. The
+`--allow-source-changes` flag permits a rerun after the source cleanup and
+saves the actual Python source hashes alongside the original manifest. For
+the historical code, use the commit listed in the frozen manifest.
+
+`walking_access.reporting.plot_evaluation` generates the single-cube figures, `walking_access.reporting.compare_preflight`
+compares paired run summaries, and `walking_access.experiments.run_stance_retry` runs a stance-retry
+sequence from a saved scene and plan. Retired development scripts are stored
+locally in the Git-ignored `.archive/` directory.
+
 ## Final research demo video
 
 Generate the 60-second, 1280 × 720 MP4 without ManiSkill:
 
 ```bash
-python record_full_demo.py
+python -m walking_access.demo.record_full_demo
 ```
 
 This uses `scenes/two_cube_stance_seed6502/heldout_04.json`, runs the existing
@@ -20,13 +59,13 @@ The final deliverables are in `results/two_cube_demo/`:
 - `walking_access_demo_plan.json`, `walking_access_demo_validation.json`, and
   `walking_access_demo_sources.json` for provenance and route-check evidence.
 
-Preview graphics only: `python record_full_demo.py --preview-only`. The command
+Preview graphics only: `python -m walking_access.demo.record_full_demo --preview-only`. The command
 prints its timestamped working directory under `outputs/demo_footage/`.
 To record new robot footage, Caroline should activate her existing working
 ManiSkill environment, use a machine with its renderer/assets available, and run:
 
 ```bash
-python record_full_demo.py --record-execution
+python -m walking_access.demo.record_full_demo --record-execution
 ```
 
 This uses the unchanged persistent Fetch controller and verified south stance,
@@ -37,7 +76,7 @@ The command prints its run folder. Keep that entire folder: it contains
 `execution/` with measured results. To re-edit without rerunning ManiSkill:
 
 ```bash
-python record_full_demo.py --recorded-run outputs/demo_footage/RUN_FOLDER
+python -m walking_access.demo.record_full_demo --recorded-run outputs/demo_footage/RUN_FOLDER
 ```
 
 The final output is still `results/two_cube_demo/walking_access_demo_final.mp4`
@@ -51,14 +90,14 @@ are covered by the demo tests.
 For repeat generation with the saved action sequence:
 
 ```bash
-python record_full_demo.py --plan results/two_cube_demo/walking_access_demo_plan.json
+python -m walking_access.demo.record_full_demo --plan results/two_cube_demo/walking_access_demo_plan.json
 ```
 
 Use an alternate original-format recording with `--source-video PATH` and
 `--motion-intervals 14:26,32:47`. These intervals contain both complete relocations;
 the final cut compresses them to 11 and 12 seconds. The source camera rectangle
 is `(286,75)-(994,605)` in a 1280 × 720 frame. Alternate source layouts require
-adjusting `robot_frame` in `final_demo_visuals.py`; it removes the original captions.
+adjusting `robot_frame` in `walking_access/demo/final_demo_visuals.py`, which removes the original captions.
 The source camera already cuts off part of Fetch's upper body; all available
 camera pixels and the manipulation/retreat action are retained.
 
@@ -67,7 +106,7 @@ view and animates the person along the **actual final planned A\* path**. To
 preserve an external walker MP4 instead, supply its complete animation interval:
 
 ```bash
-python record_full_demo.py \
+python -m walking_access.demo.record_full_demo \
   --walker-video results/two_cube_demo/walking_access_demo_with_walker.mp4 \
   --walker-interval 47:56.96
 ```
@@ -79,8 +118,8 @@ and geometry; the generator cannot validate a path burned into another video.
 Use a 16:9 source to avoid distortion.
 
 The explanatory maps are **predicted planner states**, not recovered simulation
-measurements. Execution result JSON and the original recorded plan referenced
-by `record_full_demo_original.py` are absent from this checkout. The regenerated
+measurements. The original execution result JSON and recorded plan are absent
+from this checkout. The regenerated
 plan uses one geometrically valid sampled destination per cube, checks both routes
 after each move, and leaves the planner's assumed parked Fetch footprint unchanged.
 Robot footage shows the existing successful rollout. At the user's request,

@@ -221,3 +221,6 @@ __marimo__/
 outputs/
 __pycache__/
 .env
+
+# Local archive of retired development scripts
+/.archive/

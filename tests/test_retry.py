@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def modules(monkeypatch):
     def load(name):
-        spec=importlib.util.spec_from_file_location(name, ROOT/(name+'.py'))
+        spec=importlib.util.spec_from_file_location(name, ROOT.joinpath(*name.split('.')).with_suffix('.py'))
         module=importlib.util.module_from_spec(spec)
         monkeypatch.setitem(sys.modules,name,module)
         spec.loader.exec_module(module)
@@ -20,14 +20,14 @@ def modules(monkeypatch):
     def routes(s):
         return {'routes':{'requested':{'accessible':s.get('moved',False) and not s.get('robot',{}).get('blocks',False)},
                           'protected':{'accessible':True}}}
-    stub('accessibility',check_routes=routes)
-    stub('scene_adapter',validate_scene=lambda x:None,
+    stub('walking_access.planning.accessibility',check_routes=routes)
+    stub('walking_access.planning.scene_adapter',validate_scene=lambda x:None,
          moved_scene=lambda s,o,xy:dict(s,moved=True))
-    stub('placements',generate_destinations=lambda *args:[
+    stub('walking_access.planning.placements',generate_destinations=lambda *args:[
         {'id':str(i),'object_id':'cube','destination_xy_m':[i,0],'displacement_m':i} for i in [3,1,2]])
-    stub('room_env',make_layout=lambda case:{'movable':[{'id':'cube','center_m':[0,0,0]}]})
-    load('feasibility')
-    adapter=load('fetch_feasibility');p=load('planner');ev=load('evaluate_pilot')
+    stub('walking_access.simulation.room_env',make_layout=lambda case:{'movable':[{'id':'cube','center_m':[0,0,0]}]})
+    load('walking_access.planning.feasibility')
+    adapter=load('walking_access.simulation.fetch_feasibility');p=load('walking_access.planning.planner');ev=load('walking_access.experiments.evaluate_pilot')
     return p,adapter,ev
 
 SCENE={'movable':[{'id':'cube'}], 'routes':{'requested':{},'protected':{}},'robot':{}}

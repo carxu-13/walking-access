@@ -3,12 +3,12 @@ import json
 from pathlib import Path
 import pytest
 
-from language_interface import interpret_goal
-from planner import plan
-from accessibility import check_routes
-from scene_adapter import load_scene, moved_scene
-from demo_visuals import create_storyboard
-from record_full_demo import load_inputs, parse_intervals, main
+from walking_access.planning.language_interface import interpret_goal
+from walking_access.planning.planner import plan
+from walking_access.planning.accessibility import check_routes
+from walking_access.planning.scene_adapter import load_scene, moved_scene
+from walking_access.demo.demo_visuals import create_storyboard
+from walking_access.demo.record_full_demo import load_inputs, parse_intervals, main
 
 
 def sample_scene(root):
@@ -65,7 +65,7 @@ def root():
 
 def test_final_visuals_use_valid_plan_and_free_paths(root):
     import numpy as np
-    from final_demo_visuals import FinalVisuals, TIMELINE
+    from walking_access.demo.final_demo_visuals import FinalVisuals, TIMELINE
     scene = load_scene(sample_scene(root))
     visuals = FinalVisuals(scene, plan(scene, max_moves=2))
     assert [len(c) for c in visuals.candidates] == [1, 1]
@@ -82,8 +82,8 @@ def test_final_visuals_use_valid_plan_and_free_paths(root):
 
 
 def test_display_fetch_blocks_grid_and_preserves_source(root):
-    from accessibility import make_grid, world_cell
-    from final_demo_visuals import FinalVisuals
+    from walking_access.planning.accessibility import make_grid, world_cell
+    from walking_access.demo.final_demo_visuals import FinalVisuals
     scene = load_scene(sample_scene(root))
     original_pose = list(scene['robot']['root_xyz_m'])
     visuals = FinalVisuals(scene, plan(scene, max_moves=2))
@@ -98,7 +98,7 @@ def test_display_fetch_blocks_grid_and_preserves_source(root):
 
 
 def test_final_rejects_invented_destination(root):
-    from final_demo_visuals import FinalVisuals
+    from walking_access.demo.final_demo_visuals import FinalVisuals
     scene = load_scene(sample_scene(root))
     selected = plan(scene, max_moves=2)
     selected['actions'][0]['destination_xy_m'] = [1., 1.]
@@ -107,7 +107,7 @@ def test_final_rejects_invented_destination(root):
 
 
 def test_final_fresh_recording_dispatch(tmp_path, root, monkeypatch):
-    import record_full_demo as recorder
+    from walking_access.demo import record_full_demo as recorder
     def fake_record(scene_path, plan_path, out):
         assert scene_path == sample_scene(root)
         assert len(json.loads(plan_path.read_text())['actions']) == 2
@@ -121,7 +121,7 @@ def test_final_fresh_recording_dispatch(tmp_path, root, monkeypatch):
 
 def test_raw_robot_frame_preserves_camera_edges():
     from PIL import Image, ImageDraw
-    from final_demo_visuals import robot_frame
+    from walking_access.demo.final_demo_visuals import robot_frame
     photo = Image.new('RGB', (640, 480), 'black')
     draw = ImageDraw.Draw(photo)
     draw.rectangle((0, 200, 30, 280), fill='red')

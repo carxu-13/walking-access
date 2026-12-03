@@ -10,11 +10,11 @@ import math
 import time
 import copy
 
-from feasibility import normalize_feasibility, apply_predicted_robot_state
+from walking_access.planning.feasibility import normalize_feasibility, apply_predicted_robot_state
 
-from accessibility import check_routes
-from placements import generate_destinations
-from scene_adapter import moved_scene, validate_scene
+from walking_access.planning.accessibility import check_routes
+from walking_access.planning.placements import generate_destinations
+from walking_access.planning.scene_adapter import moved_scene, validate_scene
 
 
 def _accessible(report, names):

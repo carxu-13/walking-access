@@ -7,7 +7,7 @@ import copy
 import json
 import math
 from pathlib import Path
-from feasibility import normalize_feasibility
+from walking_access.planning.feasibility import normalize_feasibility
 
 SCOPE = 'single_move_simulation_from_initialized_nearby_base'
 GRASP = 'top_down_v1'

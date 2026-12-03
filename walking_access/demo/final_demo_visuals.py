@@ -10,10 +10,10 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
-from demo_visuals import _font
-from accessibility import check_routes, object_rect, robot_rect
-from placements import generate_destinations
-from scene_adapter import moved_scene
+from walking_access.demo.demo_visuals import _font
+from walking_access.planning.accessibility import check_routes, object_rect, robot_rect
+from walking_access.planning.placements import generate_destinations
+from walking_access.planning.scene_adapter import moved_scene
 
 SIZE = (1280, 720)
 BG = '#f7f9fa'

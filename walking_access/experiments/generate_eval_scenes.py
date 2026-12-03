@@ -4,10 +4,10 @@ import math
 import random
 from pathlib import Path
 
-from accessibility import check_routes
-from placements import footprint_valid
-from planner import plan
-from room_env import make_layout
+from walking_access.planning.accessibility import check_routes
+from walking_access.planning.placements import footprint_valid
+from walking_access.planning.planner import plan
+from walking_access.simulation.room_env import make_layout
 
 SEED = 20261123
 COUNT = 20

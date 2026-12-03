@@ -35,12 +35,12 @@ A candidate's cost is object displacement, not robot travel distance. A checker 
 Run from the repository root in the working Python 3.11 environment.
 
 ```bash
-python evaluate_pilot.py \
+python -m walking_access.experiments.evaluate_pilot \
   --scene-dir scenes/evaluation_v1 \
   --execute --max-moves 1 \
   --output-root outputs/evaluation_baseline
 
-python evaluate_pilot.py \
+python -m walking_access.experiments.evaluate_pilot \
   --scene-dir scenes/evaluation_v1 \
   --execute --max-moves 1 \
   --retry-candidates --max-attempts 5 \

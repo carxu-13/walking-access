@@ -10,11 +10,11 @@ sys.path.insert(0, str(HERE))
 REPO = HERE
 if REPO.is_dir():
     sys.path.insert(0,str(REPO))
-from room_env import make_layout
-from scene_adapter import moved_scene
-from accessibility import check_routes
-from placements import footprint_valid, generate_destinations
-from planner import plan_one_move
+from walking_access.simulation.room_env import make_layout
+from walking_access.planning.scene_adapter import moved_scene
+from walking_access.planning.accessibility import check_routes
+from walking_access.planning.placements import footprint_valid, generate_destinations
+from walking_access.planning.planner import plan_one_move
 
 
 @pytest.mark.parametrize('case,expected', [

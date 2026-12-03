@@ -8,14 +8,31 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from room_env import make_layout
-from planner import plan
-from preflight import check_preflight
-from language_interface import interpret_goal, validate_goal, ClarificationNeeded
-from two_cube_trial import build_two_cube_scene
-from scene_adapter import moved_scene
-from accessibility import check_routes
-import evaluate_pilot
+from walking_access.simulation.room_env import make_layout
+from walking_access.planning.planner import plan
+from walking_access.simulation.preflight import check_preflight
+from walking_access.planning.language_interface import interpret_goal, validate_goal, ClarificationNeeded
+from walking_access.planning.scene_adapter import moved_scene
+from walking_access.planning.accessibility import check_routes
+from walking_access.experiments import evaluate_pilot
+
+
+def build_two_cube_scene():
+    scene = make_layout('initial')
+    second = copy.deepcopy(scene['movable'][0])
+    second['id'] = 'cube2'
+    second['center_m'][:2] = [2.65, .80]
+    scene['movable'].append(second)
+    scene['scene_id'] = 'two_cube_geometry_fixture'
+    scene['layout'] = 'synthetic_two_cube_geometry_only'
+    # Constrain storage REGIONS only; positions remain generated automatically.
+    def region(name, xy, object_id):
+        x, y = xy
+        return {'id': name, 'object_ids': [object_id],
+                'bounds_xy_m': [[x-.02, y-.02], [x+.02, y+.02]]}
+    scene['placement_regions'] = [region('storage1', (1.3, 1.9), 'cube'),
+                                  region('storage2', (1.3, 2.2), 'cube2')]
+    return scene
 
 
 def test_preflight_positive_is_only_screening():
@@ -124,7 +141,7 @@ def test_independent_final_process_is_distinct(monkeypatch, tmp_path):
 
 
 def test_two_move_sequence_passes_updated_state_through_callback():
-    from sequence_execution import execute_sequence
+    from walking_access.simulation.sequence_execution import execute_sequence
     scene = build_two_cube_scene()
     plan_result = plan(scene,max_moves=2)
     seen=[]
@@ -142,7 +159,7 @@ def test_two_move_sequence_passes_updated_state_through_callback():
 
 
 def test_two_move_sequence_fails_closed_without_observation():
-    from sequence_execution import execute_sequence,StateContinuityUnavailable
+    from walking_access.simulation.sequence_execution import execute_sequence,StateContinuityUnavailable
     scene=build_two_cube_scene()
     result=plan(scene,max_moves=2)
     with pytest.raises(StateContinuityUnavailable):

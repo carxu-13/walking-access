@@ -7,9 +7,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import pytest
-from room_env import make_layout
-from planner import plan
-from feasibility import unknown_checker
+from walking_access.simulation.room_env import make_layout
+from walking_access.planning.planner import plan
+from walking_access.planning.feasibility import unknown_checker
 from test_checkpoint3 import two_blocker_scene
 
 

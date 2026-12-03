@@ -19,8 +19,8 @@ def check_preflight(scene, action):
         return {'status': status, 'reason': reason,
                 'duration_s': time.perf_counter() - start,
                 'scope': 'single_cube_nearby_reset_base_footprint_and_retreat_only'}
-    from fetch_feasibility import supported_action
-    from placements import footprint_valid
+    from walking_access.simulation.fetch_feasibility import supported_action
+    from walking_access.planning.placements import footprint_valid
     supported, reason = supported_action(scene, action)
     if not supported:
         return outcome('unknown', reason)
@@ -30,7 +30,7 @@ def check_preflight(scene, action):
             return outcome('rejected', reason)
         # Same stance/retreat procedure already used at the beginning of the
         # current executor; perform it BEFORE launching a physics subprocess.
-        from room_env import configure_working_stance
+        from walking_access.simulation.room_env import configure_working_stance
         hypothetical = copy.deepcopy(scene)
         configure_working_stance(hypothetical, action['destination_xy_m'], check_retreat=True)
         return outcome('passed', 'Base stance and retreat geometry passed; arm trajectory unchecked')

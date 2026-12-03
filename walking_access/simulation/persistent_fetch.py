@@ -7,11 +7,11 @@ import math
 from datetime import datetime
 
 import numpy as np
-from fetch_executor import array, transform
-from room_env import configure_working_stance, floor_grasp_trial, render_scene
-from scene_adapter import validate_scene
-from placements import footprint_valid
-from sequence_execution import execute_sequence
+from walking_access.simulation.fetch_executor import array, transform
+from walking_access.simulation.room_env import configure_working_stance, floor_grasp_trial, render_scene
+from walking_access.planning.scene_adapter import validate_scene
+from walking_access.planning.placements import footprint_valid
+from walking_access.simulation.sequence_execution import execute_sequence
 
 
 def observed(env, template):
@@ -38,7 +38,7 @@ def observed(env, template):
 
 
 def run_live(env, layout, plan, output):
-    from articulated_fetch import live_arm_guard, screen
+    from walking_access.simulation.articulated_fetch import live_arm_guard, screen
     task=env.unwrapped
     records=[]
     def action_callback(before, action):

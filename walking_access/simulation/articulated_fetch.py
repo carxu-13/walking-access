@@ -11,8 +11,8 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from scipy.spatial import ConvexHull
 from mplib.pymp.collision_detection import fcl
-from fetch_executor import ARM_NAMES, ArmModel, pose_vector
-from room_env import choose_retreat, finger_vertices, placement_path
+from walking_access.simulation.fetch_executor import ARM_NAMES, ArmModel, pose_vector
+from walking_access.simulation.room_env import choose_retreat, finger_vertices, placement_path
 
 JOINTS = ['root_x_axis_joint','root_y_axis_joint','root_z_rotation_joint','torso_lift_joint',
           'head_pan_joint','shoulder_pan_joint','head_tilt_joint','shoulder_lift_joint',
@@ -218,13 +218,13 @@ def screen(scene,action,urdf,q,root,cube,retreat=True,object_poses=None):
 def check_articulated(scene,action):
     """Angelica's check_preflight(scene, action) protocol, single nearby reset."""
     start=time.perf_counter()
-    from preflight import check_preflight
+    from walking_access.simulation.preflight import check_preflight
     basic=check_preflight(scene,action)
     if basic['status']!='passed':
         return basic
     try:
         from mani_skill.agents.robots.fetch.fetch import Fetch
-        from room_env import configure_working_stance
+        from walking_access.simulation.room_env import configure_working_stance
         copy=deepcopy(scene)
         configure_working_stance(copy,action['destination_xy_m'],True)
         q=dict(zip(JOINTS, map(float, Fetch.keyframes['rest'].qpos), strict=True))
@@ -238,7 +238,7 @@ def check_articulated(scene,action):
 
 def live_arm_guard(task, scene, action):
     """Recheck actual arm commands, including IK corrections, from measured state."""
-    from fetch_executor import array, transform
+    from walking_access.simulation.fetch_executor import array, transform
     agent = task.agent
     names = [j.name for j in agent.robot.get_active_joints()]
     active = action['object_id']

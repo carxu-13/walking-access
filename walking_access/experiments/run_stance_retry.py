@@ -9,7 +9,9 @@ from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 
-from room_env import configure_working_stance
+from walking_access.simulation.room_env import configure_working_stance
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def read_json(path):
@@ -34,7 +36,6 @@ def run(args, out, summary):
     first = actions[0]
     scene["movable"].sort(key=lambda obj: obj["id"] != first["object_id"])
     attempts = summary["attempts"]
-    driver = Path(__file__).resolve().with_name("persistent_fetch.py")
 
     for mode in ("default", "south"):
         os.environ["FETCH_TEST_FORWARD_STANCE"] = "0"
@@ -53,9 +54,10 @@ def run(args, out, summary):
         print(f"Trying {mode} stance at {xy}", flush=True)
         with (folder / "execution.log").open("w") as log:
             proc = subprocess.run(
-                [sys.executable, str(driver), "--scene", str(args.scene),
-                 "--plan", str(args.plan), "--output-root", str(folder)],
-                stdout=log, stderr=subprocess.STDOUT,
+                [sys.executable, "-m", "walking_access.simulation.persistent_fetch",
+                 "--scene", str(args.scene.resolve()), "--plan", str(args.plan.resolve()),
+                 "--output-root", str(folder.resolve())],
+                cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
             )
         entry["returncode"] = proc.returncode
         paths = list(folder.glob("*/sequence_result.json"))

@@ -8,15 +8,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from accessibility import check_routes
-from planner import plan, plan_one_move
-from placements import generate_destinations
-from scene_adapter import moved_scene
+from walking_access.planning.accessibility import check_routes
+from walking_access.planning.planner import plan, plan_one_move
+from walking_access.planning.placements import generate_destinations
+from walking_access.planning.scene_adapter import moved_scene
 
 try:
-    from room_env import make_layout
+    from walking_access.simulation.room_env import make_layout
 except ImportError as exc:
-    raise RuntimeError('Copy these tests into walking-access/tests beside room_env.py') from exc
+    raise RuntimeError('Run these tests from the walking-access repository root') from exc
 
 
 def placement_region(name, center, object_ids=None, size=0.04):

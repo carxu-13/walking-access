@@ -6,7 +6,7 @@ actual observed robot + object state. A freshly reset near-object rollout
 cannot satisfy this contract. Mock executors are for unit tests only.
 """
 import copy
-from accessibility import check_routes
+from walking_access.planning.accessibility import check_routes
 
 
 class StateContinuityUnavailable(RuntimeError):

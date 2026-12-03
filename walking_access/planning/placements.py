@@ -3,8 +3,8 @@
 Does NOT inspect walking routes or claim robot grasp/transport feasibility.
 """
 import math
-from accessibility import object_rect, overlapping, robot_rect, room_rect
-from scene_adapter import all_objects, moved_scene, validate_scene
+from walking_access.planning.accessibility import object_rect, overlapping, robot_rect, room_rect
+from walking_access.planning.scene_adapter import all_objects, moved_scene, validate_scene
 
 
 def footprint_valid(scene, object_id, center_xy, require_robot_clear=True):

@@ -1,7 +1,7 @@
 # Development evaluation: first geometric candidate
 
 ## Command
-python evaluate_pilot.py --execute --max-moves 1
+python -m walking_access.experiments.evaluate_pilot --execute --max-moves 1
 
 ## Raw results
 outputs/development_batch/20261123_161434_052746

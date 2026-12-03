@@ -6,7 +6,7 @@ parked Fetch are blocked; four-connected A* cannot cut diagonal corners.
 import heapq
 import math
 import numpy as np
-from scene_adapter import all_objects, validate_scene
+from walking_access.planning.scene_adapter import all_objects, validate_scene
 
 
 def rect(center_xy, size_xy):

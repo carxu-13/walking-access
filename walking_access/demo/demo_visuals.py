@@ -17,9 +17,9 @@ from matplotlib.patches import FancyBboxPatch, Rectangle, Arc, Circle
 from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 
-from accessibility import check_routes, object_rect, room_rect
-from placements import generate_destinations
-from scene_adapter import moved_scene
+from walking_access.planning.accessibility import check_routes, object_rect, room_rect
+from walking_access.planning.placements import generate_destinations
+from walking_access.planning.scene_adapter import moved_scene
 
 SIZE = (1280, 720)
 BG = "#101d2b"

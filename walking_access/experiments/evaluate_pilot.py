@@ -13,14 +13,16 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-from fetch_feasibility import checker_result, supported_action, SCOPE, GRASP, APPROACH
-from feasibility import apply_predicted_robot_state, normalize_feasibility
-from preflight import check_preflight
+from walking_access.simulation.fetch_feasibility import checker_result, supported_action, SCOPE, GRASP, APPROACH
+from walking_access.planning.feasibility import apply_predicted_robot_state, normalize_feasibility
+from walking_access.simulation.preflight import check_preflight
 
-from accessibility import check_routes
-from planner import plan as make_plan
-from room_env import make_layout
-from scene_adapter import moved_scene, validate_scene
+from walking_access.planning.accessibility import check_routes
+from walking_access.planning.planner import plan as make_plan
+from walking_access.simulation.room_env import make_layout
+from walking_access.planning.scene_adapter import moved_scene, validate_scene
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def development_cases():
@@ -96,7 +98,7 @@ def run_candidate(scene, action, folder, timeout, gif=False):
     scene_path, plan_path = folder/'scene.json', folder/'plan.json'
     scene_path.write_text(json.dumps(scene, indent=2))
     plan_path.write_text(json.dumps({'status': 'success', 'actions': [action]}, indent=2))
-    command = [sys.executable, str(Path(__file__).with_name('room_env.py').resolve()),
+    command = [sys.executable, '-m', 'walking_access.simulation.room_env',
                '--scene', str(scene_path.resolve()), '--execute-plan', str(plan_path.resolve()),
                '--base-retreat', '--output-root', str((folder/'execution').resolve())]
     if gif:
@@ -105,7 +107,7 @@ def run_candidate(scene, action, folder, timeout, gif=False):
                   reason='', result_file='', log_file=str((folder/'execution.log').resolve()))
     with (folder/'execution.log').open('w') as log:
         try:
-            completed = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT,
+            completed = subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
                                        timeout=timeout, check=False)
             record['returncode'] = completed.returncode
             if completed.returncode < 0:
@@ -205,15 +207,16 @@ def main():
     # Record inputs before execution. Every case also gets its own scene.json.
     def version_info():
         try:
-            sha = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=Path(__file__).parent,
+            sha = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT,
                                  capture_output=True, text=True, timeout=3, check=True).stdout.strip()
         except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             sha = None
-        tracked = ['planner.py', 'room_env.py', 'fetch_feasibility.py',
-                   'preflight.py', 'evaluate_pilot.py', 'accessibility.py', 'placements.py']
-        return {'git_commit': sha, 'source_sha256': {f: hashlib.sha256(
-            Path(__file__).with_name(f).read_bytes()).hexdigest()
-            for f in tracked if Path(__file__).with_name(f).exists()}}
+        package = ROOT / 'walking_access'
+        sources = [Path(__file__), *sorted((package / 'planning').glob('*.py')),
+                   *sorted((package / 'simulation').glob('*.py'))]
+        return {'git_commit': sha, 'source_sha256': {
+            path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sources}}
     config = {
         'scene_dir': str(args.scene_dir.resolve()) if args.scene_dir else None,
         'cases': [name for name, _ in cases],
@@ -248,7 +251,7 @@ def main():
             if supported and args.preflight:
                 if args.articulated_preflight:
                     try:
-                        from articulated_fetch import check_articulated
+                        from walking_access.simulation.articulated_fetch import check_articulated
                         screen = check_articulated(candidate_scene, action)
                     except ImportError as exc:
                         screen = dict(status='unknown', reason=str(exc), duration_s=0.0)

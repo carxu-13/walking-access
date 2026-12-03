@@ -8,7 +8,7 @@ import json
 import os
 import re
 from pathlib import Path
-from scene_adapter import load_scene
+from walking_access.planning.scene_adapter import load_scene
 
 
 class ClarificationNeeded(ValueError):
